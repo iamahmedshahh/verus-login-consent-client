@@ -7,6 +7,7 @@ import {
   RedirectUri,
   ResponseURI,
   UserDataRequestOrdinalVDXFObject,
+  VerusPayInvoiceDetailsOrdinalVDXFObject,
 } from 'verus-typescript-primitives';
 
 import {Identity} from '#/types/identity';
@@ -106,6 +107,8 @@ export const extractConsentDataV2 = (
     title = `${signerFqn} is requesting signatures over data`;
   } else if (ordinalWrapper instanceof UserDataRequestOrdinalVDXFObject) {
     title = `${signerFqn} is requesting credential data from your identity`;
+  } else if (ordinalWrapper instanceof VerusPayInvoiceDetailsOrdinalVDXFObject) {
+    title = `${signerFqn} is requesting payment of a VerusPay invoice`;
   }
 
   const responseURIs = request.responseURIs ?? [];

@@ -14,6 +14,7 @@ import {
   GenericRequest,
   IdentityUpdateRequestOrdinalVDXFObject,
   LoginConsentRequest,
+  VerusPayInvoiceDetailsOrdinalVDXFObject,
 } from 'verus-typescript-primitives';
 
 import CollapsibleListSection from '#/components/CollapsibleListSection';
@@ -75,13 +76,14 @@ const Consent: React.FC<ConsentProps> = props => {
   const firstDetail = isGenericRequest ? deeplinkData.details[firstDetailIndex] : null;
 
   // The reply is signed by the identity picked on the sign-in screen, or by the identity being
-  // updated when that is the only detail. Other requests pick it here, like "Respond With" in
-  // Verus Mobile.
+  // updated when that is the only detail. An invoice on its own gets no reply. Other requests
+  // pick it here, like "Respond With" in Verus Mobile.
   const needsReplyIdentity =
     isGenericRequest &&
     !(
       firstDetail instanceof AuthenticationRequestOrdinalVDXFObject ||
-      firstDetail instanceof IdentityUpdateRequestOrdinalVDXFObject
+      firstDetail instanceof IdentityUpdateRequestOrdinalVDXFObject ||
+      firstDetail instanceof VerusPayInvoiceDetailsOrdinalVDXFObject
     );
   const replyIdentityMissing = needsReplyIdentity && activeIdentity == null;
 

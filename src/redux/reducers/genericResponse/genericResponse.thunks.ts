@@ -23,6 +23,12 @@ export function finalizeGenericRequest(genericRequest: GenericRequest, chainId: 
       const responseDetails = selectAllResponseDetails(state);
       responseDetails.sort((a, b) => a.index - b.index);
 
+      // Like Verus Mobile, a request with nothing to respond with (e.g. an invoice) gets no reply.
+      if (responseDetails.length === 0) {
+        dispatch(completeRequest());
+        return;
+      }
+
       const ordinals = responseDetails.map(
         detail => OrdinalVDXFObject.createFromBuffer(Buffer.from(detail.hexBuffer, 'hex')).obj
       );

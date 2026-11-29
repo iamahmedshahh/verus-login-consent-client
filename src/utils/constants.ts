@@ -57,6 +57,8 @@ export const API_SIGN_GENERIC_RESPONSE = 'verusid/generic/sign_generic_response'
 export const API_UNLOCK_SPENDABLE_KEY = 'verusid/generic/unlock_spendable_key';
 export const API_DISCOVER_SPENDABLE_KEY_CLAIMS = 'verusid/generic/discover_spendable_key_claims';
 export const API_CLAIM_SPENDABLE_KEY = 'verusid/generic/claim_spendable_key';
+export const API_PAY_VERUSPAY_INVOICE_PREFLIGHT = 'verusid/generic/pay_veruspay_invoice_preflight';
+export const API_PAY_VERUSPAY_INVOICE = 'verusid/generic/pay_veruspay_invoice';
 export const API_VERIFY_ID_PROVISIONING_RESPONSE =
   'verusid/provision/verify_id_provisioning_response';
 export const API_VERIFY_IDENTITY_UPDATE_REQUEST = 'verusid/identity/verify_identity_update_request';
@@ -93,6 +95,7 @@ export const CREDENTIALS_REVIEW = 'CREDENTIALS_REVIEW';
 export const DATA_PACKET_REVIEW = 'DATA_PACKET_REVIEW';
 export const SPENDABLE_KEY_UNLOCK = 'SPENDABLE_KEY_UNLOCK';
 export const APP_ENCRYPTION_REVIEW = 'APP_ENCRYPTION_REVIEW';
+export const VERUSPAY_INVOICE_REVIEW = 'VERUSPAY_INVOICE_REVIEW';
 
 export const ZC_PARAMS = {
   DOWNLOADING_ZCASH_KEYS: 'Downloading Zcash keys',

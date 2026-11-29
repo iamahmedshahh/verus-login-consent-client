@@ -17,6 +17,7 @@ import {
   REDIRECT,
   SELECT_LOGIN_ID,
   SPENDABLE_KEY_UNLOCK,
+  VERUSPAY_INVOICE_REVIEW,
 } from '#/utils/constants';
 
 import AppEncryption from './AppEncryption/AppEncryption';
@@ -33,6 +34,7 @@ import ProvisionIdentityForm from './ProvisionIdentity/ProvisionIdentityForm';
 import ProvisionIdentityResult from './ProvisionIdentity/ProvisionIdentityResult';
 import Redirect from './Redirect/Redirect';
 import SpendableKeyUnlock from './SpendableKey/SpendableKeyUnlock';
+import VerusPayInvoice from './VerusPayInvoice/VerusPayInvoice';
 import {LoginConsent} from './LoginConsent';
 
 export const LoginConsentRender = function (
@@ -67,6 +69,7 @@ export const LoginConsentRender = function (
     [PROVISIONING_CONFIRM]: <ProvisionIdentityConfirm />,
     [PROVISIONING_RESULT]: <ProvisionIdentityResult />,
     [SPENDABLE_KEY_UNLOCK]: <SpendableKeyUnlock completeLoginConsent={completeLoginConsent} />,
+    [VERUSPAY_INVOICE_REVIEW]: <VerusPayInvoice completeLoginConsent={completeLoginConsent} />,
     [LOADING_DISPLAY]: <Loading />,
   };
 

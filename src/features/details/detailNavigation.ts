@@ -8,6 +8,7 @@ import {
   PROVISION_IDENTITY_DETAILS_VDXF_ORDINAL,
   SPENDABLE_KEY_DETAILS_VDXF_ORDINAL,
   USER_DATA_REQUEST_VDXF_ORDINAL,
+  VERUSPAY_INVOICE_DETAILS_VDXF_ORDINAL,
 } from 'verus-typescript-primitives';
 
 import {AppDispatch, RootState} from '#/redux/store';
@@ -22,6 +23,7 @@ import {
   PROVISIONING_RESULT,
   SELECT_LOGIN_ID,
   SPENDABLE_KEY_UNLOCK,
+  VERUSPAY_INVOICE_REVIEW,
 } from '#/utils/constants';
 
 import {generateAppEncryptionResponse, prepareAppEncryptionDetail} from './appEncryption';
@@ -90,6 +92,13 @@ const DETAIL_MAP: Record<string, DetailMapEntry> = {
     type: 'standard',
     prepFunction: prepareSpendableKeyDetail,
     screens: [SPENDABLE_KEY_UNLOCK],
+    responseGenerator: noOpResponseGenerator,
+  },
+  // Desktop checks the invoice when its screen opens. Like Verus Mobile, paying adds no response.
+  [VERUSPAY_INVOICE_DETAILS_VDXF_ORDINAL.toNumber()]: {
+    type: 'standard',
+    prepFunction: noOpPrepFunction,
+    screens: [VERUSPAY_INVOICE_REVIEW],
     responseGenerator: noOpResponseGenerator,
   },
 };
