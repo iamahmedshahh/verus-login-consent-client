@@ -1,17 +1,17 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
+import PropTypes from 'prop-types';
+
+import {setError} from '../../../redux/reducers/error/error.actions';
+import {checkAndUpdateChainInfo} from '../../../redux/reducers/identity/identity.actions';
 import {setNavigationPath} from '../../../redux/reducers/navigation/navigationSlice';
-import {ExternalActionRender} from './ExternalAction.render';
-import {
-  CONSENT_TO_SCOPE,
-  EXTERNAL_ACTION,
-  EXTERNAL_CHAIN_START,
-  SELECT_LOGIN_ID,
-} from '../../../utils/constants';
-import {checkAndUpdateAll} from '../../../redux/reducers/identity/identity.actions';
+import store from '../../../redux/store';
 import {focusVerusDesktop} from '../../../rpc/calls/focus';
-import {SET_API_ERROR} from '../../../redux/reducers/error/error.types';
+import {API_GET_CHAIN_INFO, EXTERNAL_ACTION, EXTERNAL_CHAIN_START} from '../../../utils/constants';
+
+import {ExternalActionRender} from './ExternalAction.render';
+
+const SYNC_POLL_MS = 10000;
 
 class ExternalAction extends React.Component {
   constructor(props) {
@@ -23,33 +23,69 @@ class ExternalAction extends React.Component {
 
     this.tryContinue = this.tryContinue.bind(this);
     this.openVerusDesktop = this.openVerusDesktop.bind(this);
+    this.pollSync = this.pollSync.bind(this);
+    this.syncTimer = null;
+    this.syncPollInFlight = false;
 
+    
     this.actionTypes = {
       [EXTERNAL_CHAIN_START]: () => ({
-        desc: `You need to launch ${this.props.chainId} in native mode and be fully synced to the blockchain in order to use VerusID. When you are, press 'continue'.`,
+        desc: this.isSyncing()
+          ? `${this.props.chainId} is still syncing: block ${this.props.chainInfo.blocks} of ${this.props.chainInfo.longestchain} (${this.syncPercent()}%). This request continues by itself once it is fully synced.`
+          : `Launch ${this.props.chainId} in native mode, and ensure that you have at least one VerusID. Then press 'continue'.`,
         check: async () => {
-          const userActions = await checkAndUpdateAll(this.props.chainId);
-          userActions.map(action => props.dispatch(action));
-
-          return userActions.some(x => x.type === SET_API_ERROR)
-            ? EXTERNAL_ACTION
-            : SELECT_LOGIN_ID;
-        },
-      }),
-      [EXTERNAL_CHAIN_START]: () => ({
-        desc: `Launch ${this.props.chainId} in native mode, and ensure that you have at least one VerusID. Then press 'continue'.`,
-        check: async () => {
-          // Process the request again if any of the required daemons were not running when first trying.
           await this.props.handleRequest();
 
-          if (this.props.identities.length > 0) {
-            return CONSENT_TO_SCOPE;
-          }
-
-          return EXTERNAL_ACTION;
+          return store.getState().identity.identities.length > 0 ? null : EXTERNAL_ACTION;
         },
       }),
     };
+  }
+
+  componentDidMount() {
+    this.syncTimer = setInterval(this.pollSync, SYNC_POLL_MS);
+  }
+
+  componentWillUnmount() {
+    clearInterval(this.syncTimer);
+  }
+
+  // The daemon answers and reports a tip it hasn't reached yet.
+  isSyncing() {
+    const {chainInfo, apiErrors} = this.props;
+    return (
+      apiErrors[API_GET_CHAIN_INFO] === null &&
+      chainInfo != null &&
+      chainInfo.longestchain > 0 &&
+      chainInfo.blocks < chainInfo.longestchain
+    );
+  }
+
+  syncPercent() {
+    const {blocks, longestchain} = this.props.chainInfo;
+    return Math.floor((blocks / longestchain) * 10000) / 100;
+  }
+
+  // Refreshes the progress while syncing and continues the request once it has caught up.
+  // One get_info call at a time: a slow daemon can't stack calls up.
+  async pollSync() {
+    if (this.syncPollInFlight || this.state.loading) return;
+    if (this.props.externalAction !== EXTERNAL_CHAIN_START || !this.isSyncing()) return;
+
+    this.syncPollInFlight = true;
+    try {
+      const actions = await checkAndUpdateChainInfo(this.props.chainId);
+      actions.map(action => this.props.dispatch(action));
+
+      // Read the fresh info from the action, since props may not have updated yet. Same test
+      // as LoginConsent's canProcessRequest, so a continue here always gets through it.
+      const info = actions[0] && actions[0].payload && actions[0].payload.info;
+      if (info != null && info.longestchain !== 0 && info.blocks === info.longestchain) {
+        this.tryContinue();
+      }
+    } finally {
+      this.syncPollInFlight = false;
+    }
   }
 
   openVerusDesktop() {
@@ -64,13 +100,18 @@ class ExternalAction extends React.Component {
     });
   }
 
+  // Loading stays on until the check finishes, so the poll and the button can't overlap.
   tryContinue() {
     this.setState({loading: true}, async () => {
-      if (this.actionTypes[this.props.externalAction]) {
+      try {
+        const action = this.actionTypes[this.props.externalAction];
+        const path = action ? await action().check() : null;
+        if (path != null) this.props.dispatch(setNavigationPath(path));
+      } catch (e) {
+        // A failed request check shows its error instead of leaving the button stuck.
+        this.props.dispatch(setError(e));
+      } finally {
         this.setState({loading: false});
-        this.props.dispatch(
-          setNavigationPath(await this.actionTypes[this.props.externalAction]().check())
-        );
       }
     });
   }
@@ -90,6 +131,8 @@ ExternalAction.propTypes = {
   path: PropTypes.string,
   externalAction: PropTypes.string,
   identities: PropTypes.array.isRequired,
+  chainInfo: PropTypes.object,
+  apiErrors: PropTypes.object.isRequired,
   chainId: PropTypes.string.isRequired,
   dispatch: PropTypes.func.isRequired,
   handleRequest: PropTypes.func.isRequired,
@@ -101,6 +144,8 @@ const mapStateToProps = state => {
     path: state.navigation.path,
     externalAction: state.navigation.externalAction,
     identities: state.identity.identities,
+    chainInfo: state.identity.chainInfo,
+    apiErrors: state.error.apiErrors,
     chainId: state.chainMetadata.chainId,
   };
 };
