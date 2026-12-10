@@ -39,7 +39,7 @@
     "react-router-dom": "6.30.2",
     "stream-browserify": "3.0.0",
     "util": "0.12.5",
-    "verus-typescript-primitives": "git+https://github.com/VerusCoin/verus-typescript-primitives.git#d65941b7abb9df06eb5b3e87a4dabf223debbf74",
+    "verus-typescript-primitives": "git+https://github.com/VerusCoin/verus-typescript-primitives.git#4e086099d9f0ee91e198c890a06b6caff046052e",
     "verusid-ts-client": "git+https://github.com/VerusCoin/verusid-ts-client#e90be5cdabbe6a5917f0920d7c5d677161dad961",
     "vm-browserify": "1.1.2"
   },

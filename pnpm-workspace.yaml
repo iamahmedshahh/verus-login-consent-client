@@ -16,7 +16,8 @@ overrides:
   '@remix-run/router': 1.23.2
   # verusid-ts-client still pins an older commit. Like Verus Mobile's resolutions, one copy keeps
   # the app authorization ordinals known to every library.
-  verus-typescript-primitives: git+https://github.com/VerusCoin/verus-typescript-primitives.git#d65941b7abb9df06eb5b3e87a4dabf223debbf74
+  verus-typescript-primitives: "git+https://github.com/VerusCoin/verus-typescript-primitives.git#4e086099d9f0ee91e198c890a06b6caff046052e"
+
 # The Verus bitcoin-ops fork omits evals.json from its `files` allowlist, so
 # pnpm's npm-pack of the git dep drops it. @bitgo/utxo-lib requires it at load
 # (optccparams.js), so we restore it via patch.
