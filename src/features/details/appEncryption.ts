@@ -1,7 +1,6 @@
 import {
   AppEncryptionRequestDetails,
   AppEncryptionRequestOrdinalVDXFObject,
-  AppEncryptionResponseDetails,
   DataDescriptor,
   DataResponseDetails,
   DataResponseOrdinalVDXFObject,
@@ -10,7 +9,6 @@ import {
 } from 'verus-typescript-primitives';
 
 import {RootState} from '#/redux/store';
-import {encryptAppEncryptionResponse} from '#/rpc/calls/encryptAppEncryptionResponse';
 import {executeAppEncryptionRequest} from '#/rpc/calls/executeAppEncryptionRequest';
 import {Identity} from '#/types/identity';
 
@@ -63,36 +61,11 @@ export async function generateAppEncryptionResponse(
     toID = signingIdentity.identity.identityaddress;
   }
 
-  const appEncryptionResult = await executeAppEncryptionRequest(
+  const encryptedDataDescriptorJson = await executeAppEncryptionRequest(
     chainId,
     requestDetail,
     fromID,
     toID
-  );
-
-  // Use fromJson since we can use the string forms of the keys that we get from the main app.
-  const responseData = AppEncryptionResponseDetails.fromJson({
-    version: 1,
-    incomingviewingkey: appEncryptionResult.incomingViewingKey,
-    extendedviewingkey: appEncryptionResult.extendedViewingKey,
-    address: appEncryptionResult.address,
-    extendedspendingkey: appEncryptionResult.extendedSpendingKey,
-  });
-
-  // toJson doesn't work with the CompactIAddressObject, so just add it in after we
-  // create the response data.
-  if (requestDetail.requestID) {
-    responseData.requestID = requestDetail.requestID;
-    responseData.toggleContainsRequestID();
-  }
-
-  // Store the AppEncryptionResponse detail within the DataPacketResponse so that
-  // the keys can be encrypted for secure transit.
-  const encryptedDataDescriptorJson = await encryptAppEncryptionResponse(
-    chainId,
-    responseData,
-    fromID,
-    requestDetail.encryptResponseToAddress.toAddressString()
   );
 
   const encryptedDataDescriptor = DataDescriptor.fromJson(encryptedDataDescriptorJson);

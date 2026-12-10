@@ -143,6 +143,7 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
           currentDetailIndex,
           password,
           destinationAddress,
+          claims.currencies,
           claimPrivateAddress
         )
       );

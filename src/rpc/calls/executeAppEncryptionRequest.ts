@@ -1,21 +1,13 @@
-import {AppEncryptionRequestDetails} from 'verus-typescript-primitives';
+import {AppEncryptionRequestDetails, DataDescriptorJson} from 'verus-typescript-primitives';
 
 import {getApiData} from '#/rpc/callCreator';
 import {API_EXECUTE_APP_ENCRYPTION_REQUEST, NATIVE, POST} from '#/utils/constants';
-
-export interface AppEncryptionResult {
-  incomingViewingKey: string;
-  extendedViewingKey: string;
-  address: string;
-  extendedSpendingKey?: string;
-}
-
 export const executeAppEncryptionRequest = async (
   chainId: string,
   detail: AppEncryptionRequestDetails,
   fromID: string,
   toID: string
-): Promise<AppEncryptionResult> => {
+): Promise<DataDescriptorJson> => {
   try {
     const res = await getApiData(
       NATIVE,
@@ -30,7 +22,7 @@ export const executeAppEncryptionRequest = async (
       true
     );
     if (res.msg !== 'success') throw new Error(res.result);
-    else return res.result as AppEncryptionResult;
+    else return res.result as DataDescriptorJson;
   } catch (e) {
     console.error(e.message);
     throw new Error(e.message);

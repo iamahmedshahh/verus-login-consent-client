@@ -42,8 +42,6 @@ export const API_SIGN_DATA = 'sign_data';
 export const API_EXECUTE_IDENTITY_UPDATE_REQUEST =
   'verusid/identity/execute_identity_update_request';
 export const API_EXECUTE_APP_ENCRYPTION_REQUEST = 'verusid/generic/execute_app_encryption_request';
-export const API_ENCRYPT_APP_ENCRYPTION_RESPONSE =
-  'verusid/generic/encrypt_app_encryption_response';
 export const API_ENCRYPT_GENERIC_RESPONSE_DETAILS =
   'verusid/generic/encrypt_generic_response_details';
 export const API_SIGN_ID_PROVISIONING_REQUEST = 'verusid/provision/sign_id_provisioning_request';
@@ -59,6 +57,9 @@ export const API_DISCOVER_SPENDABLE_KEY_CLAIMS = 'verusid/generic/discover_spend
 export const API_CLAIM_SPENDABLE_KEY = 'verusid/generic/claim_spendable_key';
 export const API_PAY_VERUSPAY_INVOICE_PREFLIGHT = 'verusid/generic/pay_veruspay_invoice_preflight';
 export const API_PAY_VERUSPAY_INVOICE = 'verusid/generic/pay_veruspay_invoice';
+export const API_GET_APP_AUTHORIZATIONS = 'verusid/generic/get_app_authorizations';
+export const API_SAVE_APP_AUTHORIZATION = 'verusid/generic/save_app_authorization';
+export const API_REVOKE_APP_AUTHORIZATION = 'verusid/generic/revoke_app_authorization';
 export const API_VERIFY_ID_PROVISIONING_RESPONSE =
   'verusid/provision/verify_id_provisioning_response';
 export const API_VERIFY_IDENTITY_UPDATE_REQUEST = 'verusid/identity/verify_identity_update_request';
@@ -96,6 +97,7 @@ export const DATA_PACKET_REVIEW = 'DATA_PACKET_REVIEW';
 export const SPENDABLE_KEY_UNLOCK = 'SPENDABLE_KEY_UNLOCK';
 export const APP_ENCRYPTION_REVIEW = 'APP_ENCRYPTION_REVIEW';
 export const VERUSPAY_INVOICE_REVIEW = 'VERUSPAY_INVOICE_REVIEW';
+export const APP_AUTHORIZATION_REVIEW = 'APP_AUTHORIZATION_REVIEW';
 
 export const ZC_PARAMS = {
   DOWNLOADING_ZCASH_KEYS: 'Downloading Zcash keys',
