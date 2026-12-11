@@ -10,10 +10,13 @@ import {
 } from 'verus-typescript-primitives';
 
 import {RootState} from '#/redux/store';
-import {signData, SignDataParams} from '#/rpc/calls/signData';
+import {signDataPacket} from '#/rpc/calls/signDataPacket';
 import {Identity} from '#/types/identity';
 
 import {DetailPrepFunction} from './types';
+
+// Desktop's minimum time between two approvals is 750 ms (DEFAULT_MIN_PROMPT_INTERVAL_MS).
+const APPROVAL_GAP_MS = 800;
 
 // The bytes Verus Mobile hashes (signDataPacket.js): text as UTF-8, a descriptor as serialized.
 export const getSignableObjectBuffer = (signableObject: DataDescriptor | string): Buffer =>
@@ -50,32 +53,25 @@ export async function generateDataPacketResponse(
 
   const dataPacketDetail = ordinalWrapper.data;
 
-  // Create signatures for each data descriptor and store them in a single VdxfUniValue.
+  // Each signable object, then each statement, is signed with its own approval, like Verus Mobile.
+  // The signatures are stored together in a single VdxfUniValue.
   const values = [];
+  const count =
+    dataPacketDetail.signableObjects.length + (dataPacketDetail.statements ?? []).length;
 
-  // Statements are signed after the signable objects, one signature each, like Verus Mobile.
-  const objectsToSign = [
-    ...dataPacketDetail.signableObjects,
-    ...(dataPacketDetail.statements ?? []),
-  ];
+  for (let objectIndex = 0; objectIndex < count; objectIndex++) {
+    // Desktop refuses approvals that start less than 750 ms apart, so a quick click on one
+    // approval must not make the next one fail.
+    if (objectIndex > 0) await new Promise(resolve => setTimeout(resolve, APPROVAL_GAP_MS));
 
-  for (const signableObject of objectsToSign) {
-    // Sent as hex so the daemon hashes the bytes as they are. With "message" it hashes a
-    // length prefix too, and the signature would not verify like one from Verus Mobile.
-    const signParams: SignDataParams = {
-      address: signingIdentity.identity.identityaddress,
-      messagehex: getSignableObjectBuffer(signableObject).toString('hex'),
-    };
-    try {
-      const signatureResult = await signData(chainId, signParams);
-
-      const signatureData = SignatureData.fromJson(signatureResult.signaturedata);
-
-      values.push({[SignatureDataKey.vdxfid]: signatureData});
-    } catch (error) {
-      console.error('Error signing data:', error);
-      throw error;
-    }
+    const signature = await signDataPacket(
+      chainId,
+      request,
+      detailIndex,
+      objectIndex,
+      signingIdentity.identity.identityaddress
+    );
+    values.push({[SignatureDataKey.vdxfid]: SignatureData.fromJson(signature)});
   }
 
   const vdxfUniValue = new VdxfUniValue({
