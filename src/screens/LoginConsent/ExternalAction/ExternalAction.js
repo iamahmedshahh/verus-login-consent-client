@@ -43,13 +43,26 @@ class ExternalAction extends React.Component {
   }
 
   componentDidMount() {
-    this.syncTimer = setInterval(this.pollSync, SYNC_POLL_MS);
+    this.updateSyncTimer();
+  }
+
+  componentDidUpdate(){
+    this.updateSyncTimer();
   }
 
   componentWillUnmount() {
     clearInterval(this.syncTimer);
   }
 
+  updateSyncTimer() {
+    const shouldPoll = this.props.externalAction === EXTERNAL_CHAIN_START && this.isSyncing();
+    if (shouldPoll && this.syncTimer == null) {
+      this.syncTimer = setInterval(this.pollSync, SYNC_POLL_MS);
+    } else if (!shouldPoll && this.syncTimer != null) {
+      clearInterval(this.syncTimer);
+      this.syncTimer = null;
+    }
+  }
   // The daemon answers and reports a tip it hasn't reached yet.
   isSyncing() {
     const {chainInfo, apiErrors} = this.props;

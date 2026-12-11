@@ -6,12 +6,13 @@ import {getApiData} from '../callCreator';
 import {VerusPayInvoicePayment} from './payVerusPayInvoicePreflight';
 
 // Desktop shows the payment for approval, checks it still matches the invoice, then sends it.
+// txid is null when the payment was sent but Desktop could not see it finish; opid tracks it.
 export const payVerusPayInvoice = async (
   chainId: string,
   request: GenericRequest,
   detailIndex: number,
   payment: VerusPayInvoicePayment
-): Promise<{txid: string}> => {
+): Promise<{opid: string; txid: string | null}> => {
   try {
     const res = await getApiData(
       NATIVE,

@@ -36,7 +36,8 @@ interface VerusPayInvoiceProps {
 
 interface PaidVerusPayInvoice {
   payment: VerusPayInvoicePayment;
-  txid: string;
+  opid: string;
+  txid: string | null;
 }
 
 // VerusIDs show their name and address, R-addresses only the address.
@@ -110,14 +111,14 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
         source
       );
 
-      const {txid} = await payVerusPayInvoice(
+      const {opid, txid} = await payVerusPayInvoice(
         chainId,
         deeplinkData,
         currentDetailIndex,
         paymentToSend
       );
 
-      setPaidPayment({payment: paymentToSend, txid});
+      setPaidPayment({payment: paymentToSend, opid, txid});
     } catch (e: unknown) {
       setPayError(e instanceof Error ? e.message : String(e));
     }
@@ -188,7 +189,16 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
         </Alert>
       )}
 
-      {paid && <Typography color="text.secondary">The payment was submitted.</Typography>}
+      {paid && paidPayment.txid != null && (
+        <Typography color="text.secondary">The payment was submitted.</Typography>
+      )}
+
+      {paid && paidPayment.txid == null && (
+        <Alert severity="warning" sx={{width: '100%', textAlign: 'left'}}>
+          <AlertTitle>Payment sent, not confirmed yet</AlertTitle>
+          Check its operation in Verus Desktop before paying this invoice again.
+        </Alert>
+      )}
 
       {!paid && noSources && (
         <Alert severity="error" sx={{width: '100%', textAlign: 'left'}}>
@@ -309,8 +319,12 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
             {paid && (
               <ListItem divider>
                 <ListItemText
-                  primary="Transaction ID"
-                  secondary={<span style={{wordBreak: 'break-all'}}>{paidPayment.txid}</span>}
+                  primary={paidPayment.txid != null ? 'Transaction ID' : 'Operation ID'}
+                  secondary={
+                    <span style={{wordBreak: 'break-all'}}>
+                      {paidPayment.txid ?? paidPayment.opid}
+                    </span>
+                  }
                   slotProps={LIST_ITEM_SLOTS.standard}
                 />
               </ListItem>
