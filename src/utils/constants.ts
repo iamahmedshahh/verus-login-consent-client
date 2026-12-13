@@ -36,7 +36,6 @@ export const API_DECRYPT_KEY = 'decryptkey';
 export const API_CHECK_AUTH = 'check_auth';
 export const API_GET_CURRENT_USER = 'users/current';
 export const API_GET_PLUGIN = 'plugin/get';
-export const API_Z_GET_ENCRYPTION_ADDRESS = 'z_get_encryption_address';
 export const API_SIGN_DATA_PACKET = 'verusid/generic/sign_data_packet';
 export const API_EXECUTE_IDENTITY_UPDATE_REQUEST =
   'verusid/identity/execute_identity_update_request';
@@ -56,9 +55,6 @@ export const API_DISCOVER_SPENDABLE_KEY_CLAIMS = 'verusid/generic/discover_spend
 export const API_CLAIM_SPENDABLE_KEY = 'verusid/generic/claim_spendable_key';
 export const API_PAY_VERUSPAY_INVOICE_PREFLIGHT = 'verusid/generic/pay_veruspay_invoice_preflight';
 export const API_PAY_VERUSPAY_INVOICE = 'verusid/generic/pay_veruspay_invoice';
-export const API_GET_APP_AUTHORIZATIONS = 'verusid/generic/get_app_authorizations';
-export const API_SAVE_APP_AUTHORIZATION = 'verusid/generic/save_app_authorization';
-export const API_REVOKE_APP_AUTHORIZATION = 'verusid/generic/revoke_app_authorization';
 export const API_VERIFY_ID_PROVISIONING_RESPONSE =
   'verusid/provision/verify_id_provisioning_response';
 export const API_VERIFY_IDENTITY_UPDATE_REQUEST = 'verusid/identity/verify_identity_update_request';

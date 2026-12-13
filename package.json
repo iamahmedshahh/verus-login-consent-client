@@ -23,7 +23,7 @@
     "@mui/material": "6.4.11",
     "@reduxjs/toolkit": "1.9.7",
     "assert": "2.1.0",
-    "axios": "1.18.0",
+    "axios": "1.22.0",
     "base64url": "https://github.com/VerusCoin/base64url.git#3217a593e0e665078aa4a71c9f887f8d2e5424fb",
     "bignumber.js": "9.1.2",
     "blake2b": "https://github.com/VerusCoin/blake2b.git#578dc12b7b68a3ce76d1e1add1402b28a5890a6b",
