@@ -40,6 +40,7 @@ export function finalizeGenericRequest(genericRequest: GenericRequest, chainId: 
       const identityAddress = signingIdentity.identity.identityaddress;
 
       const signature = new VerifiableSignatureData({
+        version: VerifiableSignatureData.DEFAULT_VERSION,
         systemID: new CompactIAddressObject({
           type: CompactIAddressObject.TYPE_I_ADDRESS,
           address: systemAddress,
