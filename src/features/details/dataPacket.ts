@@ -15,9 +15,6 @@ import {Identity} from '#/types/identity';
 
 import {DetailPrepFunction} from './types';
 
-// Desktop's minimum time between two approvals is 750 ms (DEFAULT_MIN_PROMPT_INTERVAL_MS).
-const APPROVAL_GAP_MS = 800;
-
 // The bytes Verus Mobile hashes (signDataPacket.js): text as UTF-8, a descriptor as serialized.
 export const getSignableObjectBuffer = (signableObject: DataDescriptor | string): Buffer =>
   typeof signableObject === 'string'
@@ -60,10 +57,6 @@ export async function generateDataPacketResponse(
     dataPacketDetail.signableObjects.length + (dataPacketDetail.statements ?? []).length;
 
   for (let objectIndex = 0; objectIndex < count; objectIndex++) {
-    // Desktop refuses approvals that start less than 750 ms apart, so a quick click on one
-    // approval must not make the next one fail.
-    if (objectIndex > 0) await new Promise(resolve => setTimeout(resolve, APPROVAL_GAP_MS));
-
     const signature = await signDataPacket(
       chainId,
       request,
