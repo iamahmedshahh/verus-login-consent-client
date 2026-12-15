@@ -7,10 +7,17 @@ export interface SpendableKeyCurrency {
   amount: string;
 }
 
+export interface SpendableKeyAuthorityIssue {
+  label: string;
+  authority: string;
+  authorityDisplay: string;
+}
+
 export interface SpendableKeyIdentity {
   identityAddress: string;
   fullyQualifiedName?: string;
   unsupportedReason: string | null;
+  authorityIssues?: SpendableKeyAuthorityIssue[];
 }
 
 export interface SpendableKeyClaims {

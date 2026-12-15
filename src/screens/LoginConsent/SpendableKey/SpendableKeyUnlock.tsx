@@ -1,5 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
+import Alert from '@mui/material/Alert';
+import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -164,6 +166,9 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
   const hasIdentities = !locked && claims.identities.length > 0;
   const hasUnsupportedIdentities =
     hasIdentities && claims.identities.some(identity => identity.unsupportedReason != null);
+  const hasAuthorityWarnings =
+    hasIdentities &&
+    claims.identities.some(identity => (identity.authorityIssues ?? []).length > 0);
   const claimed = claimResult != null;
   const submittedCount = claimed ? claimResult.results.length : 0;
 
@@ -297,6 +302,14 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
                     discovered items can be claimed.
                   </Typography>
                 )}
+                {hasAuthorityWarnings && (
+                  <Alert severity="error" sx={{mb: 2, textAlign: 'left'}}>
+                    <AlertTitle>This ID has a Revocation Authority</AlertTitle>
+                    Claiming changes the primary address and may replace or remove the identity
+                    z-address. External recovery or revocation authority listed under a VerusID
+                    may still be able to recover, reassign, or revoke the ID after you claim it.
+                  </Alert>
+                )}
                 <FormControl fullWidth size="small">
                   <InputLabel id="claim-address-label">Claim to</InputLabel>
                   <Select
@@ -393,18 +406,40 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
               )}
               {!claimed && claims.identities.length > 0 && (
                 <CollapsibleListSection title="VerusIDs" subtitle={chainName} initiallyExpanded>
-                  {claims.identities.map(identity => (
-                    <NestedListItem
-                      key={identity.identityAddress}
-                      primary={identity.unsupportedReason ?? identity.identityAddress}
-                      secondary={
-                        identity.fullyQualifiedName
-                          ? convertFqnToDisplayFormat(identity.fullyQualifiedName)
-                          : identity.identityAddress
-                      }
-                      variant="standard"
-                    />
-                  ))}
+                  {claims.identities.map(identity => {
+                    const authorityIssues = identity.authorityIssues ?? [];
+
+                    return (
+                      <React.Fragment key={identity.identityAddress}>
+                        <NestedListItem
+                          primary={
+                            identity.unsupportedReason ??
+                            (authorityIssues.length > 0
+                              ? 'Revocation or recovery authority is external'
+                              : identity.identityAddress)
+                          }
+                          secondary={
+                            identity.fullyQualifiedName
+                              ? convertFqnToDisplayFormat(identity.fullyQualifiedName)
+                              : identity.identityAddress
+                          }
+                          variant="standard"
+                        />
+                        {authorityIssues.map(issue => (
+                          <NestedListItem
+                            key={`${identity.identityAddress}:${issue.label}`}
+                            primary={
+                              issue.authorityDisplay === issue.authority
+                                ? issue.authority
+                                : convertFqnToDisplayFormat(issue.authorityDisplay)
+                            }
+                            secondary={issue.label}
+                            variant="standard"
+                          />
+                        ))}
+                      </React.Fragment>
+                    );
+                  })}
                 </CollapsibleListSection>
               )}
             </List>
