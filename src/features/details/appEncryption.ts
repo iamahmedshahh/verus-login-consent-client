@@ -5,14 +5,20 @@ import {
   DataResponseDetails,
   DataResponseOrdinalVDXFObject,
   GenericRequest,
-  OrdinalVDXFObject,
 } from 'verus-typescript-primitives';
 
 import {RootState} from '#/redux/store';
 import {executeAppEncryptionRequest} from '#/rpc/calls/executeAppEncryptionRequest';
 import {Identity} from '#/types/identity';
 
-export async function prepareAppEncryptionDetail(ordinal: OrdinalVDXFObject): Promise<void> {
+import {DetailPrepFunction} from './types';
+
+export const prepareAppEncryptionDetail: DetailPrepFunction = async (
+  ordinal,
+  _detailIndex,
+  _dispatch,
+  getState
+) => {
   if (!(ordinal instanceof AppEncryptionRequestOrdinalVDXFObject)) {
     throw new Error('Ordinal is not an AppEncryptionRequestOrdinalVDXFObject.');
   }
@@ -22,7 +28,17 @@ export async function prepareAppEncryptionDetail(ordinal: OrdinalVDXFObject): Pr
   if (!detail.isValid()) {
     throw new Error('Invalid app encryption request detail.');
   }
-}
+  const activeIdentity = getState().identity.activeIdentity as Identity | null;
+  const identity = activeIdentity?.identity as
+    | {identityaddress?: string; privateaddress?: string}
+    | undefined;
+
+  if (identity != null && !identity.privateaddress) {
+    throw new Error(
+      `Identity ${identity.identityaddress} has no private address to derive app keys from.`
+    );
+  }
+};
 
 export async function generateAppEncryptionResponse(
   request: GenericRequest,
