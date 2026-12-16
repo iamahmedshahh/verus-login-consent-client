@@ -3,7 +3,7 @@ import {
   ProvisionIdentityDetailsOrdinalVDXFObject,
 } from 'verus-typescript-primitives';
 
-export async function prepareProvisionIdentityDetail(ordinal: OrdinalVDXFObject): Promise<void> {
+export function validateProvisionIdentityDetail(ordinal: OrdinalVDXFObject): void {
   if (!(ordinal instanceof ProvisionIdentityDetailsOrdinalVDXFObject)) {
     throw new Error('Ordinal is not an ProvisionIdentityDetailsOrdinalVDXFObject.');
   }

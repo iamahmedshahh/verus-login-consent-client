@@ -6,6 +6,7 @@ import {
   DataResponseDetails,
   DataResponseOrdinalVDXFObject,
   GenericRequest,
+  OrdinalVDXFObject,
   UserDataRequestDetails,
   UserDataRequestOrdinalVDXFObject,
   VdxfUniValue,
@@ -17,12 +18,10 @@ import {getCredentialsByScope} from '#/rpc/calls/getCredentials';
 import {Identity} from '#/types/identity';
 
 // Fetch the data from the identity and put it in the redux store.
-export async function prepareUserDataDetail(
-  ordinal: UserDataRequestOrdinalVDXFObject,
-  detailIndex: number,
-  dispatch: AppDispatch,
-  getState: () => RootState
-): Promise<void> {
+const getRequestedSigner = (detail: UserDataRequestDetails): string | null =>
+  detail.hasSigner() ? (detail.signer?.toIAddress() ?? null) : null;
+
+export function validateUserDataDetail(ordinal: OrdinalVDXFObject): void {
   if (!(ordinal instanceof UserDataRequestOrdinalVDXFObject)) {
     throw new Error('Unable to handle non-user data detail.');
   }
@@ -50,12 +49,19 @@ export async function prepareUserDataDetail(
     }
   }
 
-  const requestedSigner = detail.hasSigner() ? detail.signer?.toIAddress() : null;
-
-  if (detail.hasSigner() && !requestedSigner) {
+  if (detail.hasSigner() && !getRequestedSigner(detail)) {
     throw new Error('User data request contains an invalid requested signer.');
   }
+}
 
+export async function prepareUserDataDetail(
+  ordinal: UserDataRequestOrdinalVDXFObject,
+  detailIndex: number,
+  dispatch: AppDispatch,
+  getState: () => RootState
+): Promise<void> {
+  const detail = ordinal.data;
+  const requestedSigner = getRequestedSigner(detail);
   const state = getState();
   const identity = state.identity;
 

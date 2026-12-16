@@ -24,6 +24,8 @@ import {assertHasPrivateAddress, findIdentityToUpdate} from '#/utils/identity';
 import {capitalizeString} from '#/utils/stringUtils';
 import {getKnownVDXFKeyName} from '#/utils/vdxfTypeLabels';
 
+import {DetailValidator} from './types';
+
 const assertSingleSignatureIdentity = (identity: {
   primaryaddresses?: unknown;
   minimumsignatures?: unknown;
@@ -100,21 +102,25 @@ async function assertIdentityUpdateConditions(
   assertSingleSignatureIdentity({...current.identity, ...requestedChanges});
 }
 
+export const validateIdentityUpdateDetail: DetailValidator = async (ordinal, request, chainId) => {
+  if (!(ordinal instanceof IdentityUpdateRequestOrdinalVDXFObject)) {
+    throw new Error('Ordinal is not an IdentityUpdateRequestOrdinalVDXFObject.');
+  }
+
+  if (!ordinal.data.identity) {
+    throw new Error('Invalid identity update detail: missing identity.');
+  }
+
+  await assertIdentityUpdateConditions(ordinal.data, request, chainId);
+};
+
 export async function prepareIdentityUpdateDetail(
   ordinal: IdentityUpdateRequestOrdinalVDXFObject,
   _detailIndex: number,
   dispatch: AppDispatch,
   getState: () => RootState
 ): Promise<void> {
-  if (!(ordinal instanceof IdentityUpdateRequestOrdinalVDXFObject)) {
-    throw new Error('Ordinal is not an IdentityUpdateRequestOrdinalVDXFObject.');
-  }
-
   const detail = ordinal.data;
-
-  if (!detail.identity) {
-    throw new Error('Invalid identity update detail: missing identity.');
-  }
 
   const state = getState();
   const request = state.deeplink.data as GenericRequest;
@@ -125,8 +131,6 @@ export async function prepareIdentityUpdateDetail(
   if (!matchingIdentity) {
     throw new Error(`No identity found for "${detail.identity.name}" in the available identities.`);
   }
-
-  await assertIdentityUpdateConditions(detail, request, state.chainMetadata.chainId);
 
   validateAndAddCmmKeys(detail, dispatch, getState);
 

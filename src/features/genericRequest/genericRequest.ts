@@ -8,6 +8,7 @@ import {
 } from 'verus-typescript-primitives';
 import {VerusIdInterface} from 'verusid-ts-client';
 
+import {validateRequestDetails} from '#/features/details/detailNavigation';
 import {RootState} from '#/redux/store';
 import {verifyGenericRequest} from '#/rpc/calls/verifyGenericRequest';
 import {Identity} from '#/types/identity';
@@ -29,7 +30,6 @@ export function assertRequestNamesReplyAddresses(request: GenericRequest) {
         throw new Error('App encryption requests must specify encryptResponseToAddress.');
       }
     }
-    
 
     if (
       detail instanceof UserDataRequestOrdinalVDXFObject &&
@@ -98,4 +98,6 @@ export async function checkGenericRequest(
   }
 
   assertRequestNamesReplyAddresses(request);
+
+  await validateRequestDetails(request, chainId);
 }

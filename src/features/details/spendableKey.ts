@@ -3,14 +3,14 @@ import {
   SpendableKeyDetailsOrdinalVDXFObject,
 } from 'verus-typescript-primitives';
 
-import {DetailPrepFunction} from './types';
+import {DetailValidator} from './types';
 
 export const SPENDABLE_KEY_MAX_KDF_ITERS = 1000000;
 
 export const spendableKeyRequiresPassword = (details: SpendableKeyDetails): boolean =>
   details.isEncrypted() || details.usesSaltedTaggedAes256Gcm();
 
-export const prepareSpendableKeyDetail: DetailPrepFunction = async ordinal => {
+export const validateSpendableKeyDetail: DetailValidator = ordinal => {
   if (!(ordinal instanceof SpendableKeyDetailsOrdinalVDXFObject)) {
     throw new Error('Ordinal is not a SpendableKeyDetailsOrdinalVDXFObject.');
   }

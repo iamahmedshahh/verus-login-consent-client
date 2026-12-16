@@ -26,14 +26,34 @@ import {
   VERUSPAY_INVOICE_REVIEW,
 } from '#/utils/constants';
 
-import {generateAppEncryptionResponse, prepareAppEncryptionDetail} from './appEncryption';
-import {generateAuthenticationResponse, prepareAuthenticationDetail} from './authentication';
-import {generateDataPacketResponse, prepareDataPacketDetail} from './dataPacket';
-import {generateIdentityUpdateResponse, prepareIdentityUpdateDetail} from './identityUpdate';
-import {prepareProvisionIdentityDetail} from './provisionIdentity';
-import {prepareSpendableKeyDetail} from './spendableKey';
-import {DetailMapEntry, DetailPrepFunction, DetailResponse, DetailResponseGenerator} from './types';
-import {generateUserDataResponse, prepareUserDataDetail} from './userData';
+import {
+  generateAppEncryptionResponse,
+  prepareAppEncryptionDetail,
+  validateAppEncryptionDetail,
+} from './appEncryption';
+import {
+  generateAuthenticationResponse,
+  prepareAuthenticationDetail,
+  validateAuthenticationDetail,
+} from './authentication';
+import {generateDataPacketResponse, validateDataPacketDetail} from './dataPacket';
+import {
+  generateIdentityUpdateResponse,
+  prepareIdentityUpdateDetail,
+  validateIdentityUpdateDetail,
+} from './identityUpdate';
+import {validateProvisionIdentityDetail} from './provisionIdentity';
+import {validateSpendableKeyDetail} from './spendableKey';
+import {
+  DetailMapEntry,
+  DetailPrepFunction,
+  DetailResponse,
+  DetailResponseGenerator,
+  DetailValidator,
+} from './types';
+import {generateUserDataResponse, prepareUserDataDetail, validateUserDataDetail} from './userData';
+
+const noOpValidator: DetailValidator = () => {};
 
 const noOpPrepFunction: DetailPrepFunction = async () => {};
 
@@ -54,49 +74,57 @@ const noOpResponseGenerator: DetailResponseGenerator = async () => null;
 const DETAIL_MAP: Record<string, DetailMapEntry> = {
   [AUTHENTICATION_REQUEST_VDXF_ORDINAL.toNumber()]: {
     type: 'standard',
+    validate: validateAuthenticationDetail,
     prepFunction: prepareAuthenticationDetail,
     screens: [SELECT_LOGIN_ID],
     responseGenerator: generateAuthenticationResponse,
   },
   [USER_DATA_REQUEST_VDXF_ORDINAL.toNumber()]: {
     type: 'standard',
+    validate: validateUserDataDetail,
     prepFunction: prepareUserDataDetail,
     screens: [CREDENTIALS_REVIEW],
     responseGenerator: generateUserDataResponse,
   },
   [IDENTITY_UPDATE_REQUEST_VDXF_ORDINAL.toNumber()]: {
     type: 'standard',
+    validate: validateIdentityUpdateDetail,
     prepFunction: prepareIdentityUpdateDetail,
     screens: [IDENTITY_UPDATE_CORE, IDENTITY_UPDATE_CONTENTMULTIMAP],
     responseGenerator: generateIdentityUpdateResponse,
   },
   [APP_ENCRYPTION_REQUEST_VDXF_ORDINAL.toNumber()]: {
     type: 'standard',
+    validate: validateAppEncryptionDetail,
     prepFunction: prepareAppEncryptionDetail,
     screens: [APP_ENCRYPTION_REVIEW],
     responseGenerator: generateAppEncryptionResponse,
   },
   [DATA_PACKET_REQUEST_VDXF_ORDINAL.toNumber()]: {
     type: 'standard',
-    prepFunction: prepareDataPacketDetail,
+    validate: validateDataPacketDetail,
+    prepFunction: noOpPrepFunction,
     screens: [DATA_PACKET_REVIEW],
     responseGenerator: generateDataPacketResponse,
   },
   [PROVISION_IDENTITY_DETAILS_VDXF_ORDINAL.toNumber()]: {
     type: 'detour',
-    prepFunction: prepareProvisionIdentityDetail,
+    validate: validateProvisionIdentityDetail,
+    prepFunction: noOpPrepFunction,
     screens: [PROVISIONING_FORM, PROVISIONING_CONFIRM, PROVISIONING_RESULT],
     responseGenerator: noOpResponseGenerator,
   },
   [SPENDABLE_KEY_DETAILS_VDXF_ORDINAL.toNumber()]: {
     type: 'standard',
-    prepFunction: prepareSpendableKeyDetail,
+    validate: validateSpendableKeyDetail,
+    prepFunction: noOpPrepFunction,
     screens: [SPENDABLE_KEY_UNLOCK],
     responseGenerator: noOpResponseGenerator,
   },
   // Desktop checks the invoice when its screen opens. Like Verus Mobile, paying adds no response.
   [VERUSPAY_INVOICE_DETAILS_VDXF_ORDINAL.toNumber()]: {
     type: 'standard',
+    validate: noOpValidator,
     prepFunction: noOpPrepFunction,
     screens: [VERUSPAY_INVOICE_REVIEW],
     responseGenerator: noOpResponseGenerator,
@@ -117,6 +145,15 @@ export const getDetailMapEntry = (detail: OrdinalVDXFObject): DetailMapEntry => 
 
   return entry;
 };
+
+export async function validateRequestDetails(
+  request: GenericRequest,
+  chainId: string
+): Promise<void> {
+  for (const detail of request.details) {
+    await getDetailMapEntry(detail).validate(detail, request, chainId);
+  }
+}
 
 /**
  * Safely gets a detail from the request based on the index.

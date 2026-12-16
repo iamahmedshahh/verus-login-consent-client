@@ -14,7 +14,7 @@ import {RootState} from '#/redux/store';
 import {signDataPacket} from '#/rpc/calls/signDataPacket';
 import {Identity} from '#/types/identity';
 
-import {DetailPrepFunction} from './types';
+import {DetailValidator} from './types';
 
 // The bytes Verus Mobile hashes (signDataPacket.js): text as UTF-8, a descriptor as serialized.
 export const getSignableObjectBuffer = (signableObject: DataDescriptor | string): Buffer =>
@@ -36,7 +36,7 @@ export const assertDataPacketIsForSigning = (details: DataPacketRequestDetails):
   }
 };
 
-export const prepareDataPacketDetail: DetailPrepFunction = async ordinal => {
+export const validateDataPacketDetail: DetailValidator = ordinal => {
   if (!(ordinal instanceof DataPacketRequestOrdinalVDXFObject)) {
     throw new Error('Ordinal is not a DataPacketRequestOrdinalVDXFObject.');
   }

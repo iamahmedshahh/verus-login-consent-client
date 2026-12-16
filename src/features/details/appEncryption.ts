@@ -12,7 +12,7 @@ import {executeAppEncryptionRequest} from '#/rpc/calls/executeAppEncryptionReque
 import {Identity} from '#/types/identity';
 import {assertHasPrivateAddress} from '#/utils/identity';
 
-import {DetailPrepFunction} from './types';
+import {DetailPrepFunction, DetailValidator} from './types';
 
 const MAX_ENCRYPTION_INDEX = 2147483647;
 
@@ -25,12 +25,7 @@ const assertEncryptionIndex = (
   }
 };
 
-export const prepareAppEncryptionDetail: DetailPrepFunction = async (
-  ordinal,
-  _detailIndex,
-  _dispatch,
-  getState
-) => {
+export const validateAppEncryptionDetail: DetailValidator = ordinal => {
   if (!(ordinal instanceof AppEncryptionRequestOrdinalVDXFObject)) {
     throw new Error('Ordinal is not an AppEncryptionRequestOrdinalVDXFObject.');
   }
@@ -46,7 +41,14 @@ export const prepareAppEncryptionDetail: DetailPrepFunction = async (
   if (detail.hasSecondaryDerivationID()) {
     assertEncryptionIndex(detail.secondaryDerivationNumber, 'secondary derivation number');
   }
+};
 
+export const prepareAppEncryptionDetail: DetailPrepFunction = async (
+  _ordinal,
+  _detailIndex,
+  _dispatch,
+  getState
+) => {
   const activeIdentity = getState().identity.activeIdentity as Identity | null;
 
   if (activeIdentity != null) {

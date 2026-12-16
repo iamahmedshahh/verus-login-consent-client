@@ -65,11 +65,19 @@ async function processNextDetail(
   }
 }
 
+let navigating = false;
+
 /**
  * Thunk for navigating through each detail in the generic request
  */
 export function navigateGenericRequest(): AppThunk {
   return async function (dispatch, getState) {
+
+    if (navigating) {
+      return;
+    }
+    navigating = true;
+
     try {
       const state = getState();
       assertGenericRequest(state.deeplink.data);
@@ -130,6 +138,8 @@ export function navigateGenericRequest(): AppThunk {
       await processNextDetail(genericRequest, nextDetailIndex, chainId, dispatch, getState);
     } catch (e) {
       dispatch(setError(e));
+    } finally {
+      navigating = false;
     }
   };
 }

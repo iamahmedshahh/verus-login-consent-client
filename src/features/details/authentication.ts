@@ -32,23 +32,25 @@ export function assertAuthenticationRequestNotExpired(
   }
 }
 
+export function validateAuthenticationDetail(ordinal: OrdinalVDXFObject): void {
+  if (!(ordinal instanceof AuthenticationRequestOrdinalVDXFObject)) {
+    throw new Error('Ordinal is not an AuthenticationRequestOrdinalVDXFObject.');
+  }
+
+  if (!ordinal.data.isValid()) {
+    throw new Error('AuthenticationRequestDetails is not valid.');
+  }
+
+  assertAuthenticationRequestNotExpired(ordinal.data);
+}
+
 export async function prepareAuthenticationDetail(
   ordinal: OrdinalVDXFObject,
   detailIndex: number,
   dispatch: AppDispatch,
   getState: () => RootState
 ): Promise<void> {
-  if (!(ordinal instanceof AuthenticationRequestOrdinalVDXFObject)) {
-    throw new Error('Ordinal is not an AuthenticationRequestOrdinalVDXFObject.');
-  }
-
-  const authDetail = ordinal.data;
-
-  if (!authDetail.isValid()) {
-    throw new Error('AuthenticationRequestDetails is not valid.');
-  }
-
-  assertAuthenticationRequestNotExpired(authDetail);
+  const authDetail = (ordinal as AuthenticationRequestOrdinalVDXFObject).data;
 
   const state = getState();
 

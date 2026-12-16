@@ -4,6 +4,12 @@ import {AppDispatch, RootState} from '#/redux/store';
 
 export type DetailResponse = OrdinalVDXFObject | null;
 
+export type DetailValidator = (
+  ordinal: OrdinalVDXFObject,
+  request: GenericRequest,
+  chainId: string
+) => void | Promise<void>;
+
 export type DetailPrepFunction = (
   ordinal: OrdinalVDXFObject,
   detailIndex: number,
@@ -21,6 +27,7 @@ export type DetailType = 'standard' | 'headless' | 'detour';
 
 export interface DetailMapEntry {
   type: DetailType;
+  validate: DetailValidator;
   prepFunction: DetailPrepFunction;
   screens: string[];
   responseGenerator: DetailResponseGenerator;
