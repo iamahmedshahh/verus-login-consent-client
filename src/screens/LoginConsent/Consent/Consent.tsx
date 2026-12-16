@@ -116,8 +116,15 @@ const Consent: React.FC<ConsentProps> = props => {
       )
     : extractConsentDataV1(deeplinkData as LoginConsentRequest, signedBy);
 
-  const {title, permissionsLabels, systemId, constraintsLabels, expiryLabel, responseURIsLabels} =
-    consentData;
+  const {
+    title,
+    permissionsLabels,
+    systemId,
+    constraintsLabels,
+    expiryLabel,
+    responseURIsLabels,
+    encryptedReplyTo,
+  } = consentData;
   const systemDescriptor = `${chainName} (${systemId})`;
 
   const tryLogin = async (): Promise<void> => {
@@ -238,11 +245,25 @@ const Consent: React.FC<ConsentProps> = props => {
           )}
 
           {responseURIsLabels.length > 0 && (
-            <CollapsibleListSection title="Response URIs" divider collapseHint={false}>
+            <CollapsibleListSection
+              title={encryptedReplyTo ? 'Encrypted response sent to' : 'Response URIs'}
+              divider
+              collapseHint={false}
+            >
               {responseURIsLabels.map((uri, index) => (
                 <NestedListItem key={index} primary={`${uri}`} />
               ))}
             </CollapsibleListSection>
+          )}
+
+          {encryptedReplyTo && (
+            <ListItem divider>
+              <ListItemText
+                primary="Response encrypted to"
+                secondary={encryptedReplyTo}
+                slotProps={LIST_ITEM_SLOTS.standard}
+              />
+            </ListItem>
           )}
 
           {expiryLabel && (

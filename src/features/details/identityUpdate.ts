@@ -9,11 +9,14 @@ import {
   IdentityUpdateRequestOrdinalVDXFObject,
   IdentityUpdateResponseDetails,
   IdentityUpdateResponseOrdinalVDXFObject,
-  toIAddress,
+  NULL_I_ADDR,
 } from 'verus-typescript-primitives';
 import {MIN_IDENTITY_UPDATE_EXPIRY_DELTA} from 'verusid-ts-client';
 
-import {setDefinedDataKeys} from '#/redux/reducers/genericRequest/definedDataKeysSlice';
+import {
+  DefinedDataKey,
+  setDefinedDataKeys,
+} from '#/redux/reducers/genericRequest/definedDataKeysSlice';
 import {setActiveVerusId} from '#/redux/reducers/identity/identity.actions';
 import {AppDispatch, RootState} from '#/redux/store';
 import {getChainInfo} from '#/rpc/calls/chainInfo';
@@ -26,19 +29,92 @@ import {getKnownVDXFKeyName} from '#/utils/vdxfTypeLabels';
 
 import {DetailValidator} from './types';
 
-const assertSingleSignatureIdentity = (identity: {
+const MAX_PRIMARY_ADDRESSES = 25;
+const MAX_MINIMUM_SIGNATURES = 13;
+
+const assertValidSignatureRule = (identity: {
   primaryaddresses?: unknown;
   minimumsignatures?: unknown;
 }): void => {
+  const addresses = identity.primaryaddresses;
+  const minimum = identity.minimumsignatures;
+
   if (
-    !Array.isArray(identity.primaryaddresses) ||
-    identity.primaryaddresses.length !== 1 ||
-    identity.minimumsignatures !== 1
+    !Array.isArray(addresses) ||
+    addresses.length === 0 ||
+    addresses.length > MAX_PRIMARY_ADDRESSES
   ) {
+    throw new Error('An identity needs between 1 and 25 primary addresses.');
+  }
+  if (new Set(addresses).size !== addresses.length) {
+    throw new Error('This update lists the same primary address more than once.');
+  }
+  if (
+    typeof minimum !== 'number' ||
+    !Number.isInteger(minimum) ||
+    minimum < 1 ||
+    minimum > MAX_MINIMUM_SIGNATURES
+  ) {
+    throw new Error('Required signatures must be between 1 and 13.');
+  }
+  if (minimum > addresses.length) {
     throw new Error(
-      'Verus Desktop can only change identities with one primary address and one required signature. Use the CLI to change this identity.'
+      'This update would need more signatures than the identity has primary addresses.'
     );
   }
+};
+
+const namedKey = (uri: string): {id: string; info: DefinedDataKey} => {
+  const separator = uri.indexOf(':');
+
+  if (separator <= 0 || !uri.startsWith('::', separator) || separator + 2 === uri.length) {
+    throw new Error('Invalid fully qualified VDXF key.');
+  }
+
+  const {id, namespace} = getDataKey(uri);
+  if (id === NULL_I_ADDR) throw new Error('Invalid VDXF key name.');
+
+  return {
+    id,
+    info: {
+      vdxfuri: uri,
+      nsid: namespace,
+      label: capitalizeString(
+        uri
+          .slice(separator + 2)
+          .split('.')
+          .join(' ')
+      ),
+    },
+  };
+};
+
+const signerNamespaceKeys = (
+  detail: IdentityUpdateRequestDetails,
+  request: GenericRequest
+): Record<string, DefinedDataKey> => {
+  const signer = request.signature.identityID.toAddress();
+  const keys: Record<string, DefinedDataKey> = {};
+
+  for (const key of Array.from(new Set(detail.getContentMultiMapKeys()))) {
+    if (!key.includes('::')) {
+      if (!getKnownVDXFKeyName(key)) throw new Error(`Cannot update with unknown key ${key}`);
+      continue;
+    }
+
+    const {id, info} = namedKey(key);
+    if (getKnownVDXFKeyName(id) != null) continue;
+
+    if (info.nsid !== signer) {
+      throw new Error(
+        `Cannot update with key not in signer namespace (key namespace is ${key.slice(0, key.indexOf(':'))}@)`
+      );
+    }
+
+    keys[id] = info;
+  }
+
+  return keys;
 };
 
 async function assertIdentityUpdateConditions(
@@ -46,14 +122,14 @@ async function assertIdentityUpdateConditions(
   request: GenericRequest,
   chainId: string
 ): Promise<void> {
-  const rootSystem = toIAddress(request.isTestnet() ? 'VRSCTEST' : 'VRSC');
+  const chainInfo = await getChainInfo(chainId);
 
-  if (detail.containsSystem() && detail.systemID.toAddress() !== rootSystem) {
+  if (detail.containsSystem() && detail.systemID.toAddress() !== chainInfo?.chainid) {
     throw new Error('The identity update request is for a different network.');
   }
 
   if (detail.expires()) {
-    const height = (await getChainInfo(chainId))?.blocks;
+    const height = chainInfo?.blocks;
     const expiry = detail.expiryHeight.toNumber();
 
     if (!Number.isSafeInteger(height) || height < 0) {
@@ -94,12 +170,19 @@ async function assertIdentityUpdateConditions(
     throw new Error('Encrypted credentials in signDataMap are not supported.');
   }
 
+  signerNamespaceKeys(detail, request);
+
+  if (current.canspendfor !== true) {
+    throw new Error(
+      'The available wallet keys cannot satisfy this identity’s required signatures. Use a wallet with all required signing keys.'
+    );
+  }
+
   const requestedChanges = Object.fromEntries(
     Object.entries(detail.toCLIJson()).filter(([, value]) => value !== undefined)
   );
 
-  assertSingleSignatureIdentity(current.identity);
-  assertSingleSignatureIdentity({...current.identity, ...requestedChanges});
+  assertValidSignatureRule({...current.identity, ...requestedChanges});
 }
 
 export const validateIdentityUpdateDetail: DetailValidator = async (ordinal, request, chainId) => {
@@ -172,49 +255,10 @@ function validateAndAddCmmKeys(
     return;
   }
 
-  const cmmKeys = detail.getContentMultiMapKeys();
-  // Only signed requests are allowed for ID updates.
-  const reqSigner = request.signature.identityID.toAddress();
+  const keys = signerNamespaceKeys(detail, request);
 
-  const rootSystem = request.isTestnet() ? 'VRSCTEST' : 'VRSC';
-
-  let updated = false;
-  const updatedKeys = {...(state.genericRequest.definedDataKeys.keys ?? {})};
-
-  for (const key of cmmKeys) {
-    if (key.includes('::')) {
-      const fqnSplit = key.split('::');
-      const fqnNamespace = toIAddress(fqnSplit[0], rootSystem);
-      const dataKey = getDataKey(key, fqnNamespace, toIAddress(rootSystem)).id;
-      const knownVDXFKey = getKnownVDXFKeyName(dataKey);
-
-      if (knownVDXFKey != null) {
-        continue;
-      }
-
-      if (fqnNamespace !== reqSigner) {
-        throw new Error(
-          `Cannot update with key not in signer namespace (key namespace is ${fqnSplit[0]}@)`
-        );
-      }
-
-      updatedKeys[dataKey] = {
-        vdxfuri: key,
-        nsid: fqnNamespace,
-        label: capitalizeString(fqnSplit[1].split('.').join(' ')),
-      };
-      updated = true;
-    } else {
-      const knownKeyName = getKnownVDXFKeyName(key);
-
-      if (!knownKeyName) {
-        throw new Error(`Cannot update with unknown key ${key}`);
-      }
-    }
-  }
-
-  if (updated) {
-    dispatch(setDefinedDataKeys(updatedKeys));
+  if (Object.keys(keys).length > 0) {
+    dispatch(setDefinedDataKeys({...(state.genericRequest.definedDataKeys.keys ?? {}), ...keys}));
   }
 }
 

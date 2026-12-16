@@ -25,6 +25,7 @@ export interface ConsentData {
   expiryLabel?: string;
   constraintsLabels?: string[];
   responseURIsLabels?: string[];
+  encryptedReplyTo?: string;
 }
 
 export interface PreppedAuthDetail {
@@ -122,6 +123,14 @@ export const extractConsentDataV2 = (
     title += ` on behalf of ${convertFqnToDisplayFormat(appOrDelegatorId.fullyqualifiedname)}`;
   }
 
+  const encryptedReplyTo = request.hasEncryptResponseToAddress()
+    ? request.encryptResponseToAddress.toAddressString()
+    : undefined;
+
+  if (encryptedReplyTo) {
+    title += ', with an encrypted reply';
+  }
+
   return {
     title,
     signerFqn,
@@ -130,5 +139,6 @@ export const extractConsentDataV2 = (
     expiryLabel,
     constraintsLabels,
     responseURIsLabels,
+    encryptedReplyTo,
   };
 };
