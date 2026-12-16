@@ -11,6 +11,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import {
   AuthenticationRequestOrdinalVDXFObject,
+  DataPacketRequestOrdinalVDXFObject,
   GenericRequest,
   IdentityUpdateRequestOrdinalVDXFObject,
   LoginConsentRequest,
@@ -86,6 +87,8 @@ const Consent: React.FC<ConsentProps> = props => {
       firstDetail instanceof VerusPayInvoiceDetailsOrdinalVDXFObject
     );
   const replyIdentityMissing = needsReplyIdentity && activeIdentity == null;
+  const replyIdentityLabel =
+    firstDetail instanceof DataPacketRequestOrdinalVDXFObject ? 'Sign with' : 'Respond with';
 
   const signedByMissing = signedBy == null;
 
@@ -256,10 +259,10 @@ const Consent: React.FC<ConsentProps> = props => {
 
       {needsReplyIdentity && (
         <FormControl fullWidth size="small">
-          <InputLabel id="reply-identity-label">Respond with</InputLabel>
+          <InputLabel id="reply-identity-label">{replyIdentityLabel}</InputLabel>
           <Select
             labelId="reply-identity-label"
-            label="Respond with"
+            label={replyIdentityLabel}
             value={activeIdentity == null ? '' : activeIdentity.identity.identityaddress}
             disabled={loading}
             sx={{textAlign: 'start'}}

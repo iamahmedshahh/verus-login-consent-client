@@ -21,6 +21,14 @@ export const checkLoginConsentRequest = async (
   }
 
   for (const requestedPermission of request.challenge.requested_access) {
+    // This older request type would carry saved logins unencrypted, so it is refused up front,
+    if (SUPPORTED_CREDENTIALS.includes(requestedPermission.vdxfkey)) {
+      throw new Error(
+        'This sign-in asks for saved login credentials, which this type of request would send ' +
+          'unencrypted. Verus Desktop only sends them in an encrypted reply.'
+      );
+    }
+
     if (
       !SUPPORTED_SCOPES.includes(requestedPermission.vdxfkey) &&
       !SUPPORTED_CREDENTIALS.includes(requestedPermission.vdxfkey)

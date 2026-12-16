@@ -55,7 +55,8 @@ interface SubmissionError {
 const handleProvisioningResponse = async (
   response: LoginConsentProvisioningResponseInterface,
   requestedId: string,
-  requestedFqn: string
+  requestedFqn: string,
+  signerId: string
 ): Promise<void> => {
   const res = new LoginConsentProvisioningResponse(response);
 
@@ -63,6 +64,10 @@ const handleProvisioningResponse = async (
   const verified = verificationCheck.verified;
 
   if (!verified) throw new Error('Failed to verify response from the provisioning service.');
+
+  if (!signerId || res.signing_id !== signerId) {
+    throw new Error('Provisioning response signer does not match the requested provider.');
+  }
 
   const decision = res.decision as LoginConsentProvisioningDecision;
   const result = decision.result;
@@ -95,6 +100,8 @@ const handleProvisioningResponse = async (
         `Provisioning response fully qualified name [${result.fully_qualified_name.toLowerCase()}] does not match requested fully qualified name [${requestedFqn.toLowerCase()}].`
       );
     }
+  } else {
+    throw new Error('Unsupported provisioning response state.');
   }
 };
 
@@ -248,7 +255,7 @@ const ProvisionIdentityConfirm: React.FC = () => {
         provisioningCapability,
         signedRequest
       );
-      await handleProvisioningResponse(provisionResponse, nameId, requestedFqn);
+      await handleProvisioningResponse(provisionResponse, nameId, requestedFqn, signerId);
 
       const provName = (await getIdentity(chainId, signerId)).identity.name;
       onSuccess(provisionResponse, requestedFqn, provName, nameId);

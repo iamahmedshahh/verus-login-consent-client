@@ -6,6 +6,7 @@ import {
   DataResponseDetails,
   DataResponseOrdinalVDXFObject,
   GenericRequest,
+  UserDataRequestDetails,
   UserDataRequestOrdinalVDXFObject,
   VdxfUniValue,
 } from 'verus-typescript-primitives';
@@ -22,6 +23,39 @@ export async function prepareUserDataDetail(
   dispatch: AppDispatch,
   getState: () => RootState
 ): Promise<void> {
+  if (!(ordinal instanceof UserDataRequestOrdinalVDXFObject)) {
+    throw new Error('Unable to handle non-user data detail.');
+  }
+
+  const detail = ordinal.data;
+
+  if (!detail.isValid()) {
+    throw new Error('Invalid user data detail.');
+  }
+
+  if (!detail.requestType.eq(UserDataRequestDetails.CREDENTIAL)) {
+    throw new Error('Only credential user data requests are supported.');
+  }
+  if (!detail.dataType.eq(UserDataRequestDetails.FULL_DATA)) {
+    throw new Error('Only full credential data requests are supported.');
+  }
+  if (!Array.isArray(detail.searchDataKey) || detail.searchDataKey.length === 0) {
+    throw new Error('User data request must specify at least one credential key.');
+  }
+  for (const item of detail.searchDataKey) {
+    const keys = item == null || typeof item !== 'object' ? [] : Object.keys(item);
+
+    if (keys.length !== 1 || !Buffer.isBuffer(item[keys[0]])) {
+      throw new Error('User data request credential search values must be binary hashes.');
+    }
+  }
+
+  const requestedSigner = detail.hasSigner() ? detail.signer?.toIAddress() : null;
+
+  if (detail.hasSigner() && !requestedSigner) {
+    throw new Error('User data request contains an invalid requested signer.');
+  }
+
   const state = getState();
   const identity = state.identity;
 
@@ -45,14 +79,8 @@ export async function prepareUserDataDetail(
   const currentAddress = currentIdentity.identity.identityaddress;
   const scopeAddress = scopeIdentity.identity.identityaddress;
 
-  if (!(ordinal instanceof UserDataRequestOrdinalVDXFObject)) {
-    throw new Error('Unable to handle non-user data detail.');
-  }
-
-  const detail = ordinal.data;
-
-  if (!detail.isValid()) {
-    throw new Error('Invalid user data detail.');
+  if (requestedSigner && requestedSigner !== currentAddress) {
+    throw new Error(`This request must be answered by ${requestedSigner}.`);
   }
 
   // Only handle credentials for now, since there are no guidelines for other types.
@@ -75,6 +103,12 @@ export async function prepareUserDataDetail(
     dispatch(detailAdded({index, data: credentialsJSON}));
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
+
+    if (message.includes('No z-address found for identity')) {
+      dispatch(detailAdded({index, data: []}));
+      return;
+    }
+
     throw new Error('Error fetching credentials: ' + message);
   }
 }

@@ -1,4 +1,5 @@
 import {
+  AppEncryptionRequestOrdinalVDXFObject,
   AuthenticationRequestOrdinalVDXFObject,
   DataPacketRequestOrdinalVDXFObject,
   GenericRequest,
@@ -95,6 +96,9 @@ export const extractConsentDataV2 = (
     if (preppedAuthDetail) {
       constraintsLabels = preppedAuthDetail.constraintsLabels;
       expiryLabel = preppedAuthDetail.expiryLabel;
+    }
+    if (request.details.some(detail => detail instanceof AppEncryptionRequestOrdinalVDXFObject)) {
+      title = `${signerFqn} is requesting a private encryption address from your identity`;
     }
   } else if (ordinalWrapper instanceof IdentityUpdateRequestOrdinalVDXFObject) {
     // The first detail is prepared before this overview, so the identity is in the wallet.
