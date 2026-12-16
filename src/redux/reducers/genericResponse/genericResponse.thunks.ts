@@ -61,6 +61,14 @@ export function finalizeGenericRequest(genericRequest: GenericRequest, chainId: 
 
       // Like Verus Mobile (prepareGenericResponseForSigning.js).
       if (genericRequest.isTestnet()) response.setIsTestnet();
+      // The reply names the app the request was for, so the app can tell whose reply it is.
+      if (genericRequest.hasAppOrDelegatorID()) {
+        response.appOrDelegatorID = CompactIAddressObject.fromAddress(
+          genericRequest.appOrDelegatorID.toIAddress()
+        );
+        response.delegatorSystemID = genericRequest.delegatorSystemID;
+        response.setFlags();
+      }
 
       // Encrypt before signing, so the signature covers the encrypted details.
       await encryptResponseDetails(genericRequest, response, chainId, identityAddress);

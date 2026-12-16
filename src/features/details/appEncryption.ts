@@ -14,6 +14,17 @@ import {assertHasPrivateAddress} from '#/utils/identity';
 
 import {DetailPrepFunction} from './types';
 
+const MAX_ENCRYPTION_INDEX = 2147483647;
+
+const assertEncryptionIndex = (
+  value: AppEncryptionRequestDetails['derivationNumber'],
+  name: string
+): void => {
+  if (value == null || value.isNeg() || value.bitLength() > 31) {
+    throw new Error(`Invalid ${name}: expected a number from 0 to ${MAX_ENCRYPTION_INDEX}.`);
+  }
+};
+
 export const prepareAppEncryptionDetail: DetailPrepFunction = async (
   ordinal,
   _detailIndex,
@@ -28,6 +39,12 @@ export const prepareAppEncryptionDetail: DetailPrepFunction = async (
 
   if (!detail.isValid()) {
     throw new Error('Invalid app encryption request detail.');
+  }
+
+  assertEncryptionIndex(detail.derivationNumber, 'derivation number');
+
+  if (detail.hasSecondaryDerivationID()) {
+    assertEncryptionIndex(detail.secondaryDerivationNumber, 'secondary derivation number');
   }
 
   const activeIdentity = getState().identity.activeIdentity as Identity | null;

@@ -125,9 +125,9 @@ const AppEncryption: React.FC = () => {
       {appEncryptionDetails.returnESK() && (
         <Alert severity="warning" sx={{width: '100%', textAlign: 'left'}}>
           <AlertTitle>Extended Spending Key Requested</AlertTitle>
-          This app is requesting the Extended Spending Key for the app-scope channel. It can decrypt
-          data, spend funds, and derive every nested channel for your selected identity, app scope,
-          and key number. Only approve if you fully trust this application.
+          {appEncryptionDetails.hasSecondaryDerivationID()
+            ? 'This app is requesting the Extended Spending Key for the final nested channel. It can decrypt data, spend funds, and derive further keys from this channel. The app-scope key stays private. Only approve if you fully trust this application.'
+            : 'This app is requesting the Extended Spending Key for the app-scope channel. It can decrypt data, spend funds, and derive every nested channel for your selected identity, app scope, and key number. Only approve if you fully trust this application.'}
         </Alert>
       )}
 
@@ -165,6 +165,26 @@ const AppEncryption: React.FC = () => {
               slotProps={LIST_ITEM_SLOTS.standard}
             />
           </ListItem>
+
+          {appEncryptionDetails.hasSecondaryDerivationID() && (
+            <>
+              <ListItem divider>
+                <ListItemText
+                  primary="Nested identity"
+                  secondary={appEncryptionDetails.secondaryDerivationID.toIAddress()}
+                  slotProps={LIST_ITEM_SLOTS.standard}
+                />
+              </ListItem>
+
+              <ListItem divider>
+                <ListItemText
+                  primary="Secondary key number"
+                  secondary={appEncryptionDetails.secondaryDerivationNumber.toString()}
+                  slotProps={LIST_ITEM_SLOTS.standard}
+                />
+              </ListItem>
+            </>
+          )}
 
           {appEncryptionDetails.hasRequestID() && (
             <ListItem divider>

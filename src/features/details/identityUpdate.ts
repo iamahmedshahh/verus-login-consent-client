@@ -24,6 +24,21 @@ import {assertHasPrivateAddress, findIdentityToUpdate} from '#/utils/identity';
 import {capitalizeString} from '#/utils/stringUtils';
 import {getKnownVDXFKeyName} from '#/utils/vdxfTypeLabels';
 
+const assertSingleSignatureIdentity = (identity: {
+  primaryaddresses?: unknown;
+  minimumsignatures?: unknown;
+}): void => {
+  if (
+    !Array.isArray(identity.primaryaddresses) ||
+    identity.primaryaddresses.length !== 1 ||
+    identity.minimumsignatures !== 1
+  ) {
+    throw new Error(
+      'Verus Desktop can only change identities with one primary address and one required signature. Use the CLI to change this identity.'
+    );
+  }
+};
+
 async function assertIdentityUpdateConditions(
   detail: IdentityUpdateRequestDetails,
   request: GenericRequest,
@@ -76,6 +91,13 @@ async function assertIdentityUpdateConditions(
   if (detail.containsSignData() && detail.signDataMap?.hasAddress(IDENTITY_CREDENTIAL.vdxfid)) {
     throw new Error('Encrypted credentials in signDataMap are not supported.');
   }
+
+  const requestedChanges = Object.fromEntries(
+    Object.entries(detail.toCLIJson()).filter(([, value]) => value !== undefined)
+  );
+
+  assertSingleSignatureIdentity(current.identity);
+  assertSingleSignatureIdentity({...current.identity, ...requestedChanges});
 }
 
 export async function prepareIdentityUpdateDetail(

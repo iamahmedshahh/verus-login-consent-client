@@ -28,9 +28,6 @@ export function assertRequestNamesReplyAddresses(request: GenericRequest) {
       if (!detail.data.hasEncryptResponseToAddress()) {
         throw new Error('App encryption requests must specify encryptResponseToAddress.');
       }
-      if (detail.data.hasSecondaryDerivationID()) {
-        throw new Error('App encryption requests with a secondaryDerivationID are not supported yet.');
-      }
     }
     
 

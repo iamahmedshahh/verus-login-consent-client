@@ -15,6 +15,8 @@ import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
 import {
   GenericRequest,
+  IDENTITY_FLAG_LOCKED,
+  IDENTITY_FLAG_REVOKED,
   IdentityUpdateRequestDetails,
   IdentityUpdateRequestOrdinalVDXFObject,
 } from 'verus-typescript-primitives';
@@ -46,6 +48,17 @@ const HIGH_RISK_WARNINGS: Record<string, string> = {
   'Private Addresses':
     'Private payments sent to this identity can be directed to the private address.',
   Timelock: 'This can lock the identity and change when its funds can be spent.',
+  State: 'Revoking or locking this identity stops it from signing and spending.',
+};
+
+// Revoking, locking and unlocking change the identity's flags, not one of its fields.
+const describeIdentityState = (flags: number): string => {
+  const states = [
+    ...(flags & IDENTITY_FLAG_REVOKED.toNumber() ? ['Revoked'] : []),
+    ...(flags & IDENTITY_FLAG_LOCKED.toNumber() ? ['Locked'] : []),
+  ];
+
+  return states.length > 0 ? states.join(', ') : 'Active';
 };
 
 const processIdentityChanges = async (
@@ -197,6 +210,15 @@ const processIdentityChanges = async (
         newValue: newPrivateAddresses,
         oldValue: oldPrivateAddresses,
       });
+    }
+  }
+
+  if (identityChanges.containsFlags() && identityChanges.flags != null) {
+    const newState = describeIdentityState(identityChanges.flags.toNumber());
+    const oldState = describeIdentityState(Number(currentIdentity.flags ?? 0));
+
+    if (newState !== oldState) {
+      changes.push({field: 'State', newValue: newState, oldValue: oldState});
     }
   }
 
