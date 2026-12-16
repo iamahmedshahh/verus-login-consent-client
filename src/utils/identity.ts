@@ -27,3 +27,9 @@ export const findIdentityToUpdate = (
 
   return identities.find(id => id.identity.identityaddress === identityAddress);
 };
+
+export const assertHasPrivateAddress = (identity: Identity, message: string): void => {
+  const {privateaddress} = identity.identity as {privateaddress?: string};
+
+  if (!privateaddress) throw new Error(message);
+};

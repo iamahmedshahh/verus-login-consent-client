@@ -1,5 +1,6 @@
 import BN from 'bn.js';
 import {
+  AppEncryptionRequestOrdinalVDXFObject,
   AuthenticationRequestDetails,
   AuthenticationRequestOrdinalVDXFObject,
   AuthenticationResponseDetails,
@@ -104,9 +105,13 @@ export async function generateAuthenticationResponse(
   // Checked again here: the user may have left the window open past the expiry.
   assertAuthenticationRequestNotExpired(authRequestDetail);
 
+  if (request.details.some(detail => detail instanceof AppEncryptionRequestOrdinalVDXFObject)) {
+    return null;
+  }
+
   const authResponseDetail = new AuthenticationResponseOrdinalVDXFObject({
     data: new AuthenticationResponseDetails({
-      requestID: authRequestDetail.requestID,
+      requestID: request.requestID ? request.requestID : authRequestDetail.requestID,
     }),
   });
 

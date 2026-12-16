@@ -1,21 +1,82 @@
 import {
   GenericRequest,
   getDataKey,
+  IDENTITY_CREDENTIAL,
+  IDENTITY_FLAG_ACTIVECURRENCY,
+  IDENTITY_FLAG_REVOKED,
+  IDENTITY_FLAG_TOKENIZED_CONTROL,
   IdentityUpdateRequestDetails,
   IdentityUpdateRequestOrdinalVDXFObject,
   IdentityUpdateResponseDetails,
   IdentityUpdateResponseOrdinalVDXFObject,
   toIAddress,
 } from 'verus-typescript-primitives';
+import {MIN_IDENTITY_UPDATE_EXPIRY_DELTA} from 'verusid-ts-client';
 
 import {setDefinedDataKeys} from '#/redux/reducers/genericRequest/definedDataKeysSlice';
 import {setActiveVerusId} from '#/redux/reducers/identity/identity.actions';
 import {AppDispatch, RootState} from '#/redux/store';
+import {getChainInfo} from '#/rpc/calls/chainInfo';
 import {executeIdentityUpdateRequest} from '#/rpc/calls/executeIdentityUpdateRequest';
+import {getIdentity} from '#/rpc/calls/getIdentity';
 import {Identity} from '#/types/identity';
-import {findIdentityToUpdate} from '#/utils/identity';
+import {assertHasPrivateAddress, findIdentityToUpdate} from '#/utils/identity';
 import {capitalizeString} from '#/utils/stringUtils';
 import {getKnownVDXFKeyName} from '#/utils/vdxfTypeLabels';
+
+async function assertIdentityUpdateConditions(
+  detail: IdentityUpdateRequestDetails,
+  request: GenericRequest,
+  chainId: string
+): Promise<void> {
+  const rootSystem = toIAddress(request.isTestnet() ? 'VRSCTEST' : 'VRSC');
+
+  if (detail.containsSystem() && detail.systemID.toAddress() !== rootSystem) {
+    throw new Error('The identity update request is for a different network.');
+  }
+
+  if (detail.expires()) {
+    const height = (await getChainInfo(chainId))?.blocks;
+    const expiry = detail.expiryHeight.toNumber();
+
+    if (!Number.isSafeInteger(height) || height < 0) {
+      throw new Error('Unable to verify the current network height.');
+    }
+    if (!Number.isSafeInteger(expiry) || expiry < height + MIN_IDENTITY_UPDATE_EXPIRY_DELTA) {
+      throw new Error(
+        'This identity update request has expired or leaves fewer than four blocks for inclusion. Request a new update.'
+      );
+    }
+  }
+
+  const current = await getIdentity(chainId, detail.getIdentityAddress(request.isTestnet()));
+
+  if (detail.containsTxid() && detail.getTxidString() !== current.txid) {
+    throw new Error(
+      'The identity changed after this update request was made. Request a new update.'
+    );
+  }
+
+  const currentFlags = Number(current.identity.flags ?? 0);
+  const requestedFlags = detail.identity.containsFlags()
+    ? detail.identity.flags.toNumber()
+    : currentFlags;
+  const currencyOrControlBits =
+    IDENTITY_FLAG_ACTIVECURRENCY.toNumber() | IDENTITY_FLAG_TOKENIZED_CONTROL.toNumber();
+  const revokedUnderControlToken =
+    (currentFlags & IDENTITY_FLAG_REVOKED.toNumber()) !== 0 &&
+    (currentFlags & IDENTITY_FLAG_TOKENIZED_CONTROL.toNumber()) !== 0;
+
+  if (revokedUnderControlToken || ((currentFlags ^ requestedFlags) & currencyOrControlBits) !== 0) {
+    throw new Error(
+      'This identity operation requires currency or control-token authorization that this wallet cannot complete.'
+    );
+  }
+
+  if (detail.containsSignData() && detail.signDataMap?.hasAddress(IDENTITY_CREDENTIAL.vdxfid)) {
+    throw new Error('Encrypted credentials in signDataMap are not supported.');
+  }
+}
 
 export async function prepareIdentityUpdateDetail(
   ordinal: IdentityUpdateRequestOrdinalVDXFObject,
@@ -43,13 +104,33 @@ export async function prepareIdentityUpdateDetail(
     throw new Error(`No identity found for "${detail.identity.name}" in the available identities.`);
   }
 
+  await assertIdentityUpdateConditions(detail, request, state.chainMetadata.chainId);
+
   validateAndAddCmmKeys(detail, dispatch, getState);
+
+  if (detail.identity.contentMultiMap?.kvContent.hasAddress(IDENTITY_CREDENTIAL.vdxfid)) {
+    assertHasPrivateAddress(
+      matchingIdentity,
+      'Identity must have a z-address (private address) to store encrypted credentials.'
+    );
+  }
 
   // We need an active identity to sign the response with.
   // If there is no authentication detail to set the active identity, then use the
   // identity being updated.
-  if (!state.identity.activeIdentity) {
+  const activeIdentity = state.identity.activeIdentity as Identity | null;
+
+  if (!activeIdentity) {
     dispatch(setActiveVerusId(matchingIdentity));
+  } else if (
+    activeIdentity.identity.identityaddress !== matchingIdentity.identity.identityaddress
+  ) {
+    // Like Verus Mobile, one identity answers the whole request, so an update for another
+    // identity is never reported under this one's signature.
+    throw new Error(
+      `This response is already locked to ${activeIdentity.identity.identityaddress}. ` +
+        'All details in one response must use the same identity.'
+    );
   }
 }
 

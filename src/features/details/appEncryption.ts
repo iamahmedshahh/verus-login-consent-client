@@ -10,6 +10,7 @@ import {
 import {RootState} from '#/redux/store';
 import {executeAppEncryptionRequest} from '#/rpc/calls/executeAppEncryptionRequest';
 import {Identity} from '#/types/identity';
+import {assertHasPrivateAddress} from '#/utils/identity';
 
 import {DetailPrepFunction} from './types';
 
@@ -28,14 +29,13 @@ export const prepareAppEncryptionDetail: DetailPrepFunction = async (
   if (!detail.isValid()) {
     throw new Error('Invalid app encryption request detail.');
   }
-  const activeIdentity = getState().identity.activeIdentity as Identity | null;
-  const identity = activeIdentity?.identity as
-    | {identityaddress?: string; privateaddress?: string}
-    | undefined;
 
-  if (identity != null && !identity.privateaddress) {
-    throw new Error(
-      `Identity ${identity.identityaddress} has no private address to derive app keys from.`
+  const activeIdentity = getState().identity.activeIdentity as Identity | null;
+
+  if (activeIdentity != null) {
+    assertHasPrivateAddress(
+      activeIdentity,
+      `Identity ${activeIdentity.identity.identityaddress} has no private address to derive app keys from.`
     );
   }
 };
