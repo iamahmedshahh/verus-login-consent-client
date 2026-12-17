@@ -19,7 +19,7 @@ import CollapsibleListSection from '#/components/CollapsibleListSection';
 import {LIST_ITEM_SLOTS} from '#/components/listItemSlots';
 import NestedListItem from '#/components/NestedListItem';
 import PageLayout from '#/components/PageLayout';
-import {getSignableObjectBuffer} from '#/features/details/dataPacket';
+import {getSignableObjectBuffer} from '#/features/DataPacket/dataPacket';
 import {isLastDetail} from '#/features/details/detailNavigation';
 import {useAppDispatch} from '#/redux/hooks';
 import {setError} from '#/redux/reducers/error/error.actions';

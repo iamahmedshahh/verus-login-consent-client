@@ -3,7 +3,7 @@ import {
   SpendableKeyDetailsOrdinalVDXFObject,
 } from 'verus-typescript-primitives';
 
-import {DetailValidator} from './types';
+import {DetailValidator} from '../details/types';
 
 export const SPENDABLE_KEY_MAX_KDF_ITERS = 1000000;
 

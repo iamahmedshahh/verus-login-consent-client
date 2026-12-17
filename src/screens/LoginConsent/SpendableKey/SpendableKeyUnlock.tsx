@@ -20,7 +20,7 @@ import CollapsibleListSection from '#/components/CollapsibleListSection';
 import NestedListItem from '#/components/NestedListItem';
 import NetworkFeeItem from '#/components/NetworkFeeItem';
 import PageLayout from '#/components/PageLayout';
-import {extractSpendableKeyData} from '#/features/login/spendableKeyDataExtractors';
+import {extractSpendableKeyData} from '#/features/SpendableKey/spendableKeyDataExtractors';
 import {useAppDispatch} from '#/redux/hooks';
 import {setError} from '#/redux/reducers/error/error.actions';
 import {RootState} from '#/redux/store';

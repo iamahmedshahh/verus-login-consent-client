@@ -27,7 +27,7 @@ import {assertHasPrivateAddress, findIdentityToUpdate} from '#/utils/identity';
 import {capitalizeString} from '#/utils/stringUtils';
 import {getKnownVDXFKeyName} from '#/utils/vdxfTypeLabels';
 
-import {DetailValidator} from './types';
+import {DetailValidator} from '../details/types';
 
 const MAX_PRIMARY_ADDRESSES = 25;
 const MAX_MINIMUM_SIGNATURES = 13;

@@ -1,6 +1,6 @@
 import {GenericRequest, SpendableKeyDetailsOrdinalVDXFObject} from 'verus-typescript-primitives';
 
-import {spendableKeyRequiresPassword} from '#/features/details/spendableKey';
+import {spendableKeyRequiresPassword} from '#/features/SpendableKey/spendableKey';
 
 export interface SpendableKeyData {
   requiresPassword: boolean;

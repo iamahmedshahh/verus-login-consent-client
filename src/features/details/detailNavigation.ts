@@ -36,14 +36,14 @@ import {
   prepareAuthenticationDetail,
   validateAuthenticationDetail,
 } from './authentication';
-import {generateDataPacketResponse, validateDataPacketDetail} from './dataPacket';
+import {generateDataPacketResponse, validateDataPacketDetail} from '../DataPacket/dataPacket';
 import {
   generateIdentityUpdateResponse,
   prepareIdentityUpdateDetail,
   validateIdentityUpdateDetail,
-} from './identityUpdate';
+} from '../IdentityUpdate/identityUpdate';
 import {validateProvisionIdentityDetail} from './provisionIdentity';
-import {validateSpendableKeyDetail} from './spendableKey';
+import {validateSpendableKeyDetail} from '../SpendableKey/spendableKey';
 import {DetailMapEntry, 
    DetailPrepFunction,
    DetailResponse,
