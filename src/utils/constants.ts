@@ -39,9 +39,9 @@ export const API_GET_PLUGIN = 'plugin/get';
 export const API_SIGN_DATA_PACKET = 'verusid/generic/sign_data_packet';
 export const API_EXECUTE_IDENTITY_UPDATE_REQUEST =
   'verusid/identity/execute_identity_update_request';
+export const API_PREVIEW_IDENTITY_UPDATE_REQUEST =
+  'verusid/identity/preview_identity_update_request';
 export const API_EXECUTE_APP_ENCRYPTION_REQUEST = 'verusid/generic/execute_app_encryption_request';
-export const API_ENCRYPT_GENERIC_RESPONSE_DETAILS =
-  'verusid/generic/encrypt_generic_response_details';
 export const API_SIGN_ID_PROVISIONING_REQUEST = 'verusid/provision/sign_id_provisioning_request';
 export const API_SUBMIT_ID_PROVISIONING_REQUEST =
   'verusid/provision/submit_id_provisioning_request';
@@ -53,6 +53,7 @@ export const API_SIGN_GENERIC_RESPONSE = 'verusid/generic/sign_generic_response'
 export const API_UNLOCK_SPENDABLE_KEY = 'verusid/generic/unlock_spendable_key';
 export const API_DISCOVER_SPENDABLE_KEY_CLAIMS = 'verusid/generic/discover_spendable_key_claims';
 export const API_CLAIM_SPENDABLE_KEY = 'verusid/generic/claim_spendable_key';
+export const API_PREVIEW_SPENDABLE_KEY_CLAIM = 'verusid/generic/preview_spendable_key_claim';
 export const API_PAY_VERUSPAY_INVOICE_PREFLIGHT = 'verusid/generic/pay_veruspay_invoice_preflight';
 export const API_PAY_VERUSPAY_INVOICE = 'verusid/generic/pay_veruspay_invoice';
 export const API_VERIFY_ID_PROVISIONING_RESPONSE =

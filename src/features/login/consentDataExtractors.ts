@@ -5,8 +5,11 @@ import {
   GenericRequest,
   IdentityUpdateRequestOrdinalVDXFObject,
   LoginConsentRequest,
+  OrdinalVDXFObject,
+  ProvisionIdentityDetailsOrdinalVDXFObject,
   RedirectUri,
   ResponseURI,
+  SpendableKeyDetailsOrdinalVDXFObject,
   UserDataRequestOrdinalVDXFObject,
   VerusPayInvoiceDetailsOrdinalVDXFObject,
 } from 'verus-typescript-primitives';
@@ -67,9 +70,37 @@ export const extractConsentDataV1 = (
   };
 };
 
-/*
- * extractConsentDataV2 extracts display data from a GenericRequest for the consent screen.
- */
+const describeRequestPart = (
+  request: GenericRequest,
+  detail: OrdinalVDXFObject,
+  identities: Identity[]
+): string => {
+  if (detail instanceof AuthenticationRequestOrdinalVDXFObject) return 'Sign-in with VerusID';
+  if (detail instanceof AppEncryptionRequestOrdinalVDXFObject) {
+    return 'A private encryption address from your identity';
+  }
+  if (detail instanceof DataPacketRequestOrdinalVDXFObject) return 'Signatures over data';
+  if (detail instanceof UserDataRequestOrdinalVDXFObject) {
+    return 'Credential data from your identity';
+  }
+  if (detail instanceof VerusPayInvoiceDetailsOrdinalVDXFObject) {
+    return 'Payment of a VerusPay invoice';
+  }
+  if (detail instanceof SpendableKeyDetailsOrdinalVDXFObject) return 'Claiming a gift card';
+  if (detail instanceof ProvisionIdentityDetailsOrdinalVDXFObject) {
+    return 'Provisioning a new VerusID';
+  }
+  if (detail instanceof IdentityUpdateRequestOrdinalVDXFObject) {
+    const identityToUpdate = findIdentityToUpdate(request, detail.data, identities);
+    const identityName = identityToUpdate
+      ? convertFqnToDisplayFormat(identityToUpdate.fullyqualifiedname)
+      : detail.data.getIdentityAddress(request.isTestnet());
+
+    return `An update to ${identityName}`;
+  }
+  return 'An unsupported request part';
+};
+
 export const extractConsentDataV2 = (
   request: GenericRequest,
   signedBy: Identity,
@@ -80,56 +111,30 @@ export const extractConsentDataV2 = (
 ): ConsentData => {
   const signerFqn = convertFqnToDisplayFormat(signedBy.fullyqualifiedname);
   const systemId = request.signature?.systemID.toIAddress() || '';
-
-  // The generic request doesn't use permission labels since each detail displays their own info.
-  const permissionsLabels = [];
-
-  // If the first detail is an authentication detail, then we can extract information
-  // from it to display with the generic request's overview.
+  const permissionsLabels = request.details.map(detail =>
+    describeRequestPart(request, detail, identities)
+  );
   const ordinalWrapper = request.details[currentDetailIndex];
 
   let expiryLabel: string;
   let constraintsLabels: string[] = [];
 
-  let title = `${signerFqn} is requesting login with VerusID`;
-
-  if (ordinalWrapper instanceof AuthenticationRequestOrdinalVDXFObject) {
-    if (preppedAuthDetail) {
-      constraintsLabels = preppedAuthDetail.constraintsLabels;
-      expiryLabel = preppedAuthDetail.expiryLabel;
-    }
-    if (request.details.some(detail => detail instanceof AppEncryptionRequestOrdinalVDXFObject)) {
-      title = `${signerFqn} is requesting a private encryption address from your identity`;
-    }
-  } else if (ordinalWrapper instanceof IdentityUpdateRequestOrdinalVDXFObject) {
-    // The first detail is prepared before this overview, so the identity is in the wallet.
-    const identityToUpdate = findIdentityToUpdate(request, ordinalWrapper.data, identities);
-    const identityName = convertFqnToDisplayFormat(identityToUpdate.fullyqualifiedname);
-
-    title = `${signerFqn} is requesting to update ${identityName}`;
-  } else if (ordinalWrapper instanceof DataPacketRequestOrdinalVDXFObject) {
-    // Without a sign-in this is not a login, so name the request like Verus Mobile does.
-    title = `${signerFqn} is requesting signatures over data`;
-  } else if (ordinalWrapper instanceof UserDataRequestOrdinalVDXFObject) {
-    title = `${signerFqn} is requesting credential data from your identity`;
-  } else if (ordinalWrapper instanceof VerusPayInvoiceDetailsOrdinalVDXFObject) {
-    title = `${signerFqn} is requesting payment of a VerusPay invoice`;
+  if (ordinalWrapper instanceof AuthenticationRequestOrdinalVDXFObject && preppedAuthDetail) {
+    constraintsLabels = preppedAuthDetail.constraintsLabels;
+    expiryLabel = preppedAuthDetail.expiryLabel;
   }
 
-  const responseURIs = request.responseURIs ?? [];
-  const responseURIsLabels = responseURIs.map((uri: ResponseURI) => uri.getUriString());
+  let title = `Request from ${signerFqn}`;
 
   if (request.hasAppOrDelegatorID() && appOrDelegatorId) {
     title += ` on behalf of ${convertFqnToDisplayFormat(appOrDelegatorId.fullyqualifiedname)}`;
   }
 
+  const responseURIs = request.responseURIs ?? [];
+  const responseURIsLabels = responseURIs.map((uri: ResponseURI) => uri.getUriString());
   const encryptedReplyTo = request.hasEncryptResponseToAddress()
     ? request.encryptResponseToAddress.toAddressString()
     : undefined;
-
-  if (encryptedReplyTo) {
-    title += ', with an encrypted reply';
-  }
 
   return {
     title,
