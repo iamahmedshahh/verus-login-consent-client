@@ -22,6 +22,7 @@ import {AppDispatch, RootState} from '#/redux/store';
 import {getChainInfo} from '#/rpc/calls/chainInfo';
 import {executeIdentityUpdateRequest} from '#/rpc/calls/executeIdentityUpdateRequest';
 import {getIdentity} from '#/rpc/calls/getIdentity';
+import {previewIdentityUpdateRequest} from '#/rpc/calls/previewIdentityUpdateRequest';
 import {Identity} from '#/types/identity';
 import {assertHasPrivateAddress, findIdentityToUpdate} from '#/utils/identity';
 import {capitalizeString} from '#/utils/stringUtils';
@@ -277,8 +278,8 @@ export async function generateIdentityUpdateResponse(
 
   const detail = ordinalWrapper.data;
 
-  // This will throw an error on failure.
-  const txid = await executeIdentityUpdateRequest(chainId, detail);
+  const {label} = await previewIdentityUpdateRequest(chainId, detail);
+  const txid = await executeIdentityUpdateRequest(chainId, detail, label);
 
   const responseDetail = new IdentityUpdateResponseDetails({
     txid: Buffer.from(txid, 'hex').reverse(),

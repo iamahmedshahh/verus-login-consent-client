@@ -20,6 +20,7 @@ export interface VerusPayInvoicePayment {
   tag?: string;
   source: string | null;
   sourceName: string | null;
+  networkFee: string | null;
 }
 
 export interface VerusPayInvoicePreflight {

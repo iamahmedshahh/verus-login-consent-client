@@ -18,6 +18,7 @@ import {GenericRequest} from 'verus-typescript-primitives';
 
 import CollapsibleListSection from '#/components/CollapsibleListSection';
 import NestedListItem from '#/components/NestedListItem';
+import NetworkFeeItem from '#/components/NetworkFeeItem';
 import PageLayout from '#/components/PageLayout';
 import {extractSpendableKeyData} from '#/features/login/spendableKeyDataExtractors';
 import {useAppDispatch} from '#/redux/hooks';
@@ -33,7 +34,9 @@ import {
   SpendableKeyClaims,
 } from '#/rpc/calls/discoverSpendableKeyClaims';
 import {getAddresses} from '#/rpc/calls/getAddresses';
+import {previewSpendableKeyClaim} from '#/rpc/calls/previewSpendableKeyClaim';
 import {unlockSpendableKey} from '#/rpc/calls/unlockSpendableKey';
+import {NetworkFeeSummary} from '#/types/networkFee';
 import {convertFqnToDisplayFormat} from '#/utils/fullyqualifiedname';
 
 interface SpendableKeyUnlockProps {
@@ -74,6 +77,41 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
   const [assignPrivateAddress, setAssignPrivateAddress] = useState(true);
   const [claimError, setClaimError] = useState('');
   const [claimResult, setClaimResult] = useState<SpendableKeyClaimResults | null>(null);
+  const [networkFee, setNetworkFee] = useState<NetworkFeeSummary | null>(null);
+
+  const getClaimPrivateAddress = (): string | null | undefined => {
+    if (claims == null || claims.identities.length === 0) return undefined;
+    if (privateAddresses.length === 0) return null;
+    return assignPrivateAddress ? privateAddress : undefined;
+  };
+
+  useEffect(() => {
+    setNetworkFee(null);
+    if (claims == null || claimResult != null || destinationAddress === '') return;
+    if (claims.currencies.length === 0 && claims.identities.length === 0) return;
+
+    let current = true;
+    setClaimError('');
+    previewSpendableKeyClaim(
+      chainId,
+      deeplinkData,
+      currentDetailIndex,
+      password,
+      destinationAddress,
+      claims.currencies,
+      getClaimPrivateAddress()
+    )
+      .then(summary => {
+        if (current) setNetworkFee(summary);
+      })
+      .catch((e: unknown) => {
+        if (current) setClaimError(e instanceof Error ? e.message : String(e));
+      });
+
+    return () => {
+      current = false;
+    };
+  }, [claims, destinationAddress, privateAddress, assignPrivateAddress]);
 
   const unlock = async (): Promise<void> => {
     setLoading(true);
@@ -129,14 +167,6 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
     setLoading(true);
     setClaimError('');
 
-    // Like Mobile: IDs get the wallet z-address when chosen, and lose theirs if the wallet has none.
-    let claimPrivateAddress: string | null | undefined;
-
-    if (claims.identities.length > 0) {
-      if (privateAddresses.length === 0) claimPrivateAddress = null;
-      else if (assignPrivateAddress) claimPrivateAddress = privateAddress;
-    }
-
     try {
       setClaimResult(
         await claimSpendableKey(
@@ -146,7 +176,8 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
           password,
           destinationAddress,
           claims.currencies,
-          claimPrivateAddress
+          networkFee.label,
+          getClaimPrivateAddress()
         )
       );
     } catch (e: unknown) {
@@ -222,7 +253,12 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
             <Button
               variant="contained"
               color="primary"
-              disabled={loading || hasUnsupportedIdentities || destinationAddress === ''}
+              disabled={
+                loading ||
+                hasUnsupportedIdentities ||
+                destinationAddress === '' ||
+                networkFee == null
+              }
               onClick={claim}
               sx={{width: 120, p: 1}}
             >
@@ -306,8 +342,8 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
                   <Alert severity="error" sx={{mb: 2, textAlign: 'left'}}>
                     <AlertTitle>This ID has a Revocation Authority</AlertTitle>
                     Claiming changes the primary address and may replace or remove the identity
-                    z-address. External recovery or revocation authority listed under a VerusID
-                    may still be able to recover, reassign, or revoke the ID after you claim it.
+                    z-address. External recovery or revocation authority listed under a VerusID may
+                    still be able to recover, reassign, or revoke the ID after you claim it.
                   </Alert>
                 )}
                 <FormControl fullWidth size="small">
@@ -442,6 +478,7 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
                   })}
                 </CollapsibleListSection>
               )}
+              {!claimed && networkFee != null && <NetworkFeeItem label={networkFee.label} />}
             </List>
           </Card>
         )}

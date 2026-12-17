@@ -17,6 +17,7 @@ import Typography from '@mui/material/Typography';
 import {GenericRequest, VerusPayInvoiceDetailsOrdinalVDXFObject} from 'verus-typescript-primitives';
 
 import {LIST_ITEM_SLOTS} from '#/components/listItemSlots';
+import NetworkFeeItem from '#/components/NetworkFeeItem';
 import PageLayout from '#/components/PageLayout';
 import {useAppDispatch} from '#/redux/hooks';
 import {setError} from '#/redux/reducers/error/error.actions';
@@ -56,6 +57,7 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
   const [amount, setAmount] = useState('');
   const [destination, setDestination] = useState('');
   const [source, setSource] = useState('');
+  const [networkFee, setNetworkFee] = useState<string | null>(null);
   const [payError, setPayError] = useState('');
   const [paidPayment, setPaidPayment] = useState<PaidVerusPayInvoice | null>(null);
 
@@ -80,6 +82,39 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
     }
   }, [isValidDeeplink, isValidOrdinal, dispatch]);
 
+  useEffect(() => {
+    setNetworkFee(null);
+    const pending = preflight?.payment;
+    if (pending == null || paidPayment != null || source === '') return;
+    if (pending.amount == null && amount.trim() === '') return;
+    if (pending.address == null && destination.trim() === '') return;
+
+    let current = true;
+    const timer = setTimeout(() => {
+      payVerusPayInvoicePreflight(
+        chainId,
+        deeplinkData as GenericRequest,
+        currentDetailIndex,
+        amount.trim(),
+        destination.trim(),
+        source
+      )
+        .then(result => {
+          if (!current) return;
+          setPayError('');
+          setNetworkFee(result.payment.networkFee);
+        })
+        .catch((e: unknown) => {
+          if (current) setPayError(e instanceof Error ? e.message : String(e));
+        });
+    }, 400);
+
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [preflight, amount, destination, source, paidPayment]);
+
   if (!isValidDeeplink || !isValidOrdinal) {
     return null;
   }
@@ -95,6 +130,7 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
     (!paid && source === '');
   const blocksUntilExpiry =
     preflight?.expiryHeight == null ? null : preflight.expiryHeight - preflight.blockHeight;
+  const shownNetworkFee = paid ? paidPayment.payment.networkFee : networkFee;
 
   const pay = async (): Promise<void> => {
     setLoading(true);
@@ -169,7 +205,7 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
           )}
           <Button
             variant="contained"
-            disabled={loading || payment == null || choicesMissing}
+            disabled={loading || payment == null || choicesMissing || (!paid && networkFee == null)}
             color="primary"
             onClick={() => (paid ? handleNext() : pay())}
             style={{
@@ -305,6 +341,8 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
                 />
               </ListItem>
             )}
+
+            {shownNetworkFee != null && <NetworkFeeItem label={shownNetworkFee} divider />}
 
             {paid && (
               <ListItem divider>

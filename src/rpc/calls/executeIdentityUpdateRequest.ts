@@ -7,7 +7,8 @@ import {API_EXECUTE_IDENTITY_UPDATE_REQUEST, NATIVE, POST} from '#/utils/constan
 // and returns the transaction ID.
 export const executeIdentityUpdateRequest = async (
   chainId: string,
-  detail: IdentityUpdateRequestDetails
+  detail: IdentityUpdateRequestDetails,
+  networkFee: string
 ): Promise<string> => {
   try {
     const res = await getApiData(
@@ -16,6 +17,7 @@ export const executeIdentityUpdateRequest = async (
       {
         chainTicker: chainId,
         detailJSON: detail.toJson(),
+        networkFee,
       },
       POST,
       true
