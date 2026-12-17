@@ -28,6 +28,7 @@ import PageLayout from '#/components/PageLayout';
 import {SnackbarAlert} from '#/components/SnackbarAlert';
 import {useAppDispatch} from '#/redux/hooks';
 import {setError} from '#/redux/reducers/error/error.actions';
+import {setShownNetworkFee} from '#/redux/reducers/genericRequest/shownNetworkFeeSlice';
 import {
   navigateBackGenericRequest,
   navigateGenericRequest,
@@ -463,7 +464,9 @@ const IdentityUpdateCore: React.FC = () => {
 
     previewIdentityUpdateRequest(chainId, details)
       .then(summary => {
-        if (current) setNetworkFee(summary.label);
+        if (!current) return;
+        setNetworkFee(summary.label);
+        dispatch(setShownNetworkFee({index: currentDetailIndex, label: summary.label}));
       })
       .catch((error: unknown) => {
         if (current) dispatch(setError(error));

@@ -44,16 +44,13 @@ import {
 } from './identityUpdate';
 import {validateProvisionIdentityDetail} from './provisionIdentity';
 import {validateSpendableKeyDetail} from './spendableKey';
-import {
-  DetailMapEntry,
-  DetailPrepFunction,
-  DetailResponse,
-  DetailResponseGenerator,
-  DetailValidator,
-} from './types';
+import {DetailMapEntry, 
+   DetailPrepFunction,
+   DetailResponse,
+   DetailResponseGenerator
+  } from './types';
 import {generateUserDataResponse, prepareUserDataDetail, validateUserDataDetail} from './userData';
-
-const noOpValidator: DetailValidator = () => {};
+import {validateVerusPayInvoiceDetail} from './verusPayInvoice';
 
 const noOpPrepFunction: DetailPrepFunction = async () => {};
 
@@ -121,10 +118,10 @@ const DETAIL_MAP: Record<string, DetailMapEntry> = {
     screens: [SPENDABLE_KEY_UNLOCK],
     responseGenerator: noOpResponseGenerator,
   },
-  // Desktop checks the invoice when its screen opens. Like Verus Mobile, paying adds no response.
+  // Desktop checks the invoice when the request opens. Like Verus Mobile, paying adds no response.
   [VERUSPAY_INVOICE_DETAILS_VDXF_ORDINAL.toNumber()]: {
     type: 'standard',
-    validate: noOpValidator,
+    validate: validateVerusPayInvoiceDetail,
     prepFunction: noOpPrepFunction,
     screens: [VERUSPAY_INVOICE_REVIEW],
     responseGenerator: noOpResponseGenerator,

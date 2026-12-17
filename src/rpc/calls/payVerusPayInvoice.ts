@@ -12,7 +12,7 @@ export const payVerusPayInvoice = async (
   request: GenericRequest,
   detailIndex: number,
   payment: VerusPayInvoicePayment
-): Promise<{opid: string; txid: string | null}> => {
+): Promise<{opid: string | null; txid: string | null}> => {
   try {
     const res = await getApiData(
       NATIVE,

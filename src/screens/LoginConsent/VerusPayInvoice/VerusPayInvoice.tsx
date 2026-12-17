@@ -37,7 +37,7 @@ interface VerusPayInvoiceProps {
 
 interface PaidVerusPayInvoice {
   payment: VerusPayInvoicePayment;
-  opid: string;
+  opid: string | null;
   txid: string | null;
 }
 
@@ -120,6 +120,7 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
   }
 
   const paid = paidPayment != null;
+  const outcomeUnknown = paid && paidPayment.txid == null;
   const payment = paidPayment?.payment ?? preflight?.payment;
   const amountOpen = payment != null && payment.amount == null;
   const destinationOpen = payment != null && payment.address == null;
@@ -147,12 +148,10 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
         source
       );
 
-      const {opid, txid} = await payVerusPayInvoice(
-        chainId,
-        deeplinkData,
-        currentDetailIndex,
-        paymentToSend
-      );
+      const {opid, txid} = await payVerusPayInvoice(chainId, deeplinkData, currentDetailIndex, {
+        ...paymentToSend,
+        networkFee,
+      });
 
       setPaidPayment({payment: paymentToSend, opid, txid});
     } catch (e: unknown) {
@@ -207,13 +206,13 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
             variant="contained"
             disabled={loading || payment == null || choicesMissing || (!paid && networkFee == null)}
             color="primary"
-            onClick={() => (paid ? handleNext() : pay())}
+            onClick={() => (outcomeUnknown ? close() : paid ? handleNext() : pay())}
             style={{
               width: 120,
               padding: 8,
             }}
           >
-            {paid ? 'Done' : 'Pay'}
+            {outcomeUnknown ? 'Close' : paid ? 'Done' : 'Pay'}
           </Button>
         </div>
       }
@@ -229,10 +228,13 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
         <Typography color="text.secondary">The payment was submitted.</Typography>
       )}
 
-      {paid && paidPayment.txid == null && (
+      {outcomeUnknown && (
         <Alert severity="warning" sx={{width: '100%', textAlign: 'left'}}>
-          <AlertTitle>Payment sent, not confirmed yet</AlertTitle>
-          Check its operation in Verus Desktop before paying this invoice again.
+          <AlertTitle>Payment not confirmed</AlertTitle>
+          {paidPayment.opid != null
+            ? 'The payment was handed to the wallet but is not confirmed as sent. Check its operation in Verus Desktop before paying this invoice again.'
+            : 'Verus Desktop lost contact with the wallet while sending. Check your transactions in Verus Desktop before paying this invoice again.'}{' '}
+          The rest of this request was not answered.
         </Alert>
       )}
 
@@ -354,7 +356,7 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
               </ListItem>
             )}
 
-            {paid && (
+            {paid && (paidPayment.txid ?? paidPayment.opid) != null && (
               <ListItem divider>
                 <ListItemText
                   primary={paidPayment.txid != null ? 'Transaction ID' : 'Operation ID'}

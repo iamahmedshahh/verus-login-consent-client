@@ -22,7 +22,6 @@ import {AppDispatch, RootState} from '#/redux/store';
 import {getChainInfo} from '#/rpc/calls/chainInfo';
 import {executeIdentityUpdateRequest} from '#/rpc/calls/executeIdentityUpdateRequest';
 import {getIdentity} from '#/rpc/calls/getIdentity';
-import {previewIdentityUpdateRequest} from '#/rpc/calls/previewIdentityUpdateRequest';
 import {Identity} from '#/types/identity';
 import {assertHasPrivateAddress, findIdentityToUpdate} from '#/utils/identity';
 import {capitalizeString} from '#/utils/stringUtils';
@@ -278,7 +277,8 @@ export async function generateIdentityUpdateResponse(
 
   const detail = ordinalWrapper.data;
 
-  const {label} = await previewIdentityUpdateRequest(chainId, detail);
+  const label = state.genericRequest.shownNetworkFee.labels[detailIndex];
+  if (label == null) throw new Error('Review the network fee before updating the identity.');
   const txid = await executeIdentityUpdateRequest(chainId, detail, label);
 
   const responseDetail = new IdentityUpdateResponseDetails({

@@ -8,6 +8,7 @@ export interface VerusPayInvoiceSource {
   source: string;
   name: string;
   balance: string;
+  nativeBalance: string;
 }
 
 // amount, destination, address and source are null until the payer picks them.
