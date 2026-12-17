@@ -4,6 +4,8 @@ import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
@@ -26,6 +28,7 @@ import {createIdentityDescriptor} from '#/utils/identity';
 const AppEncryption: React.FC = () => {
   const dispatch = useAppDispatch();
   const [loading, setLoading] = useState<boolean>(false);
+  const [acknowledgedSpendingKey, setAcknowledgedSpendingKey] = useState<boolean>(false);
 
   const deeplinkData = useSelector((state: RootState) => state.deeplink.data);
   const currentDetailIndex = useSelector((state: RootState) => state.navigation.currentDetailIndex);
@@ -63,6 +66,7 @@ const AppEncryption: React.FC = () => {
   const isLastDetailInRequest = isLastDetail(deeplinkData, currentDetailIndex);
   const continueButtonText = isLastDetailInRequest ? 'Finish' : 'Continue';
   const continueButtonColor = isLastDetailInRequest ? 'primary' : 'success';
+  const spendingKeyNotAcknowledged = appEncryptionDetails.returnESK() && !acknowledgedSpendingKey;
 
   const handleNext = async (): Promise<void> => {
     setLoading(true);
@@ -109,7 +113,7 @@ const AppEncryption: React.FC = () => {
           </Button>
           <Button
             variant="contained"
-            disabled={loading}
+            disabled={loading || spendingKeyNotAcknowledged}
             color={continueButtonColor}
             onClick={() => handleNext()}
             style={{
@@ -127,8 +131,21 @@ const AppEncryption: React.FC = () => {
           <AlertTitle>Extended Spending Key Requested</AlertTitle>
           {appEncryptionDetails.hasSecondaryDerivationID()
             ? 'This app is requesting the Extended Spending Key for the final nested channel. It can decrypt data, spend funds, and derive further keys from this channel. The app-scope key stays private. Only approve if you fully trust this application.'
-            : 'This app is requesting the Extended Spending Key for the app-scope channel. It can decrypt data, spend funds, and derive every nested channel for your selected identity, app scope, and key number. Only approve if you fully trust this application.'}
+            : 'This app is requesting the Extended Spending Key for the app-scope channel. It can decrypt data, spend funds, and derive every nested channel for your selected identity, app scope, and primary key number. Only approve if you fully trust this application.'}
         </Alert>
+      )}
+
+      {appEncryptionDetails.returnESK() && (
+        <FormControlLabel
+          sx={{width: '100%', textAlign: 'left'}}
+          control={
+            <Checkbox
+              checked={acknowledgedSpendingKey}
+              onChange={event => setAcknowledgedSpendingKey(event.target.checked)}
+            />
+          }
+          label="I understand this app will be able to spend funds sent to these keys."
+        />
       )}
 
       <Card
