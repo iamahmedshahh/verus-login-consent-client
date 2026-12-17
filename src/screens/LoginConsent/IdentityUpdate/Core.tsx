@@ -23,6 +23,7 @@ import {
   IdentityUpdateRequestOrdinalVDXFObject,
 } from 'verus-typescript-primitives';
 
+import NetworkFeeItem from '#/components/NetworkFeeItem';
 import PageLayout from '#/components/PageLayout';
 import {SnackbarAlert} from '#/components/SnackbarAlert';
 import {useAppDispatch} from '#/redux/hooks';
@@ -34,6 +35,7 @@ import {
 import {RootState} from '#/redux/store';
 import {getAddresses} from '#/rpc/calls/getAddresses';
 import {getIdentity} from '#/rpc/calls/getIdentity';
+import {previewIdentityUpdateRequest} from '#/rpc/calls/previewIdentityUpdateRequest';
 import {Identity} from '#/types/identity';
 import {convertFqnToDisplayFormat} from '#/utils/fullyqualifiedname';
 import {createIdentityDescriptor, findIdentityToUpdate} from '#/utils/identity';
@@ -88,7 +90,7 @@ const warningsOf = (change: IdentityFieldChange): string[] =>
 const isHighRisk = (change: IdentityFieldChange): boolean =>
   change.highRisk ?? HIGH_RISK_WARNINGS[change.field] != null;
 
-const planPrimaryAddresses = (
+export const planPrimaryAddresses = (
   details: IdentityUpdateRequestDetails,
   identity: Identity
 ): PrimaryAddressPlan => {
@@ -120,13 +122,26 @@ const loadWalletAddresses = async (chainId: string): Promise<string[]> => {
   return addresses.public.map((addr: {address: string}) => addr.address);
 };
 
-const primaryAddressWarnings = (plan: PrimaryAddressPlan, walletAddresses: string[]): string[] => {
+const addedWalletAddressWarning = (plan: PrimaryAddressPlan): string => {
+  if (plan.after.length === 1) {
+    return 'This address becomes the only primary address of this ID.';
+  }
+  if (plan.current.length > 1) {
+    return 'This address joins the primary addresses of this multisig ID.';
+  }
+  return 'Adding a primary address makes this ID multisig.';
+};
+
+export const primaryAddressWarnings = (
+  plan: PrimaryAddressPlan,
+  walletAddresses: string[]
+): string[] => {
   const walletPrimaryCount = plan.after.filter(addr => walletAddresses.includes(addr)).length;
 
   return [
     ...plan.added.map(addr => {
       const warning = walletAddresses.includes(addr)
-        ? 'Adding a primary address makes this ID multisig.'
+        ? addedWalletAddressWarning(plan)
         : walletPrimaryCount >= plan.minimumAfter
           ? 'This address is not in your wallet. Your wallet will still have enough primary addresses to meet the signature requirement.'
           : 'This address is not in your wallet. Your wallet will not have enough primary addresses to meet the signature requirement on its own.';
@@ -140,7 +155,7 @@ const primaryAddressWarnings = (plan: PrimaryAddressPlan, walletAddresses: strin
   ];
 };
 
-const describeControlAfterUpdate = (
+export const describeControlAfterUpdate = (
   plan: PrimaryAddressPlan,
   walletAddresses: string[]
 ): ControlOutcome | null => {
@@ -359,6 +374,7 @@ const IdentityUpdateCore: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [changes, setChanges] = useState<IdentityFieldChange[]>([]);
   const [controlOutcome, setControlOutcome] = useState<ControlOutcome | null>(null);
+  const [networkFee, setNetworkFee] = useState<string | null>(null);
   const [openDropdowns, setOpenDropdowns] = useState<{[key: number]: boolean}>({});
   const [acknowledgedHighRisk, setAcknowledgedHighRisk] = useState<boolean>(false);
   const [fetchError, setFetchError] = useState({
@@ -441,6 +457,23 @@ const IdentityUpdateCore: React.FC = () => {
     computeChanges();
   }, [details, identityToUpdate]);
 
+  useEffect(() => {
+    let current = true;
+    setNetworkFee(null);
+
+    previewIdentityUpdateRequest(chainId, details)
+      .then(summary => {
+        if (current) setNetworkFee(summary.label);
+      })
+      .catch((error: unknown) => {
+        if (current) dispatch(setError(error));
+      });
+
+    return () => {
+      current = false;
+    };
+  }, [details]);
+
   const handleNext = async (): Promise<void> => {
     setLoading(true);
     try {
@@ -486,7 +519,7 @@ const IdentityUpdateCore: React.FC = () => {
           </Button>
           <Button
             variant="contained"
-            disabled={loading || highRiskNotAcknowledged}
+            disabled={loading || highRiskNotAcknowledged || networkFee == null}
             color="success"
             onClick={() => handleNext()}
             style={{
@@ -610,6 +643,7 @@ const IdentityUpdateCore: React.FC = () => {
             ))}
           </List>
         )}
+        {networkFee != null && <NetworkFeeItem label={networkFee} />}
       </Card>
       {hasHighRiskChanges && (
         <FormControlLabel

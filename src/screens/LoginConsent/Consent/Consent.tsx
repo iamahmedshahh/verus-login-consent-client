@@ -229,7 +229,11 @@ const Consent: React.FC<ConsentProps> = props => {
           </ListItem>
 
           {permissionsLabels && permissionsLabels.length > 0 && (
-            <CollapsibleListSection title="Permissions Requested" divider collapseHint={false}>
+            <CollapsibleListSection
+              title={isGenericRequest ? 'This request asks for' : 'Permissions Requested'}
+              divider
+              collapseHint={false}
+            >
               {permissionsLabels.map((permission, index) => (
                 <NestedListItem key={index} primary={`${permission}`} />
               ))}
