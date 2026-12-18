@@ -36,7 +36,7 @@ import {
 import {RootState} from '#/redux/store';
 import {getAddresses} from '#/rpc/calls/getAddresses';
 import {getIdentity} from '#/rpc/calls/getIdentity';
-import {previewIdentityUpdateRequest} from '#/rpc/calls/previewIdentityUpdateRequest';
+import {previewIdentityUpdateRequest} from '#/rpc/calls/IdentityUpdate/previewIdentityUpdateRequest';
 import {Identity} from '#/types/identity';
 import {convertFqnToDisplayFormat} from '#/utils/fullyqualifiedname';
 import {createIdentityDescriptor, findIdentityToUpdate} from '#/utils/identity';

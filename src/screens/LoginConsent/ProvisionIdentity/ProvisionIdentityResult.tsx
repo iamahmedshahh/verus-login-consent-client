@@ -20,7 +20,7 @@ import PageLayout from '#/components/PageLayout';
 import {
   extractProvisioningRequestContextV1,
   extractGenericProvisioningRequestContext,
-} from '#/features/login/provisionIdentityDataExtractors';
+} from '#/features/Provisioning/provisionIdentityDataExtractors';
 import {useAppDispatch} from '#/redux/hooks';
 import {setIdentities, setActiveVerusId} from '#/redux/reducers/identity/identity.actions';
 import {
@@ -34,8 +34,8 @@ import {
 } from '#/redux/reducers/provision/provisionSlice';
 import {RootState} from '#/redux/store';
 import {loadIdentities} from '#/rpc/calls/identities';
-import {getIdProvisioningStatus} from '#/rpc/calls/provisioningTransport';
-import {verifyIdProvisioningResponse} from '#/rpc/calls/verifyIdProvisioningResponse';
+import {getIdProvisioningStatus} from '#/rpc/calls/Provisioning/provisioningTransport';
+import {verifyIdProvisioningResponse} from '#/rpc/calls/Provisioning/verifyIdProvisioningResponse';
 import {PROVISIONING_FORM, SELECT_LOGIN_ID} from '#/utils/constants';
 import {useInterval} from '#/utils/interval';
 

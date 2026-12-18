@@ -1,5 +1,5 @@
-import { API_VERIFY_ID_PROVISIONING_RESPONSE, NATIVE, POST } from "../../utils/constants";
-import { getApiData } from "../callCreator";
+import { API_VERIFY_ID_PROVISIONING_RESPONSE, NATIVE, POST } from "../../../utils/constants";
+import { getApiData } from "../../callCreator";
 
 export const verifyIdProvisioningResponse = async (response) => {
   try {

@@ -1,5 +1,7 @@
 import {combineReducers} from '@reduxjs/toolkit';
 
+import appAnswerersReducer from './appAnswerersSlice';
+import appAuthorizationReducer from './appAuthorizationSlice';
 import appOrDelegatorIdReducer from './appOrDelegatorIdSlice';
 import authReducer from './authenticationSlice';
 import definedDataKeysReducer from './definedDataKeysSlice';
@@ -12,6 +14,8 @@ const genericRequestReducer = combineReducers({
   appOrDelegatorId: appOrDelegatorIdReducer,
   definedDataKeys: definedDataKeysReducer,
   shownNetworkFee: shownNetworkFeeReducer,
+  appAnswerers: appAnswerersReducer,
+  appAuthorization: appAuthorizationReducer,
 });
 
 export default genericRequestReducer;

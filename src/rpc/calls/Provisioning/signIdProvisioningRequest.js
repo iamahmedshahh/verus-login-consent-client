@@ -1,5 +1,5 @@
-import { API_SIGN_ID_PROVISIONING_REQUEST, NATIVE, POST } from "../../utils/constants";
-import { getApiData } from "../callCreator";
+import { API_SIGN_ID_PROVISIONING_REQUEST, NATIVE, POST } from "../../../utils/constants";
+import { getApiData } from "../../callCreator";
 
 /**
  * Signs an identity Provisioning request with a given r-address.

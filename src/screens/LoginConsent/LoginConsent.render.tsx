@@ -3,6 +3,7 @@ import React from 'react';
 import Loading from '#/components/Loading';
 import {setError} from '#/redux/reducers/error/error.actions';
 import {
+  APP_AUTHORIZATION_REVIEW,
   APP_ENCRYPTION_REVIEW,
   CONSENT_TO_SCOPE,
   CREDENTIALS_REVIEW,
@@ -20,6 +21,7 @@ import {
   VERUSPAY_INVOICE_REVIEW,
 } from '#/utils/constants';
 
+import AppAuthorization from './AppAuthorization/AppAuthorization';
 import AppEncryption from './AppEncryption/AppEncryption';
 import Consent from './Consent/Consent';
 import CredentialsReview from './CredentialsReview/CredentialsReview';
@@ -64,6 +66,7 @@ export const LoginConsentRender = function (
     [IDENTITY_UPDATE_CONTENTMULTIMAP]: <IdentityUpdateContentMultiMap />,
     [CREDENTIALS_REVIEW]: <CredentialsReview setRequestResult={setRequestResult} />,
     [DATA_PACKET_REVIEW]: <DataPacket />,
+    [APP_AUTHORIZATION_REVIEW]: <AppAuthorization />,
     [APP_ENCRYPTION_REVIEW]: <AppEncryption />,
     [PROVISIONING_FORM]: <ProvisionIdentityForm />,
     [PROVISIONING_CONFIRM]: <ProvisionIdentityConfirm />,

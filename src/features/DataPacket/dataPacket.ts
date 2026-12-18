@@ -11,9 +11,10 @@ import {
 } from 'verus-typescript-primitives';
 
 import {RootState} from '#/redux/store';
-import {signDataPacket} from '#/rpc/calls/signDataPacket';
+import {signDataPacket} from '#/rpc/calls/DataPacket/signDataPacket';
 import {Identity} from '#/types/identity';
 
+import {detailOfType} from '../details/detailOfType';
 import {DetailValidator} from '../details/types';
 
 // The bytes Verus Mobile hashes (signDataPacket.js): text as UTF-8, a descriptor as serialized.
@@ -37,11 +38,7 @@ export const assertDataPacketIsForSigning = (details: DataPacketRequestDetails):
 };
 
 export const validateDataPacketDetail: DetailValidator = ordinal => {
-  if (!(ordinal instanceof DataPacketRequestOrdinalVDXFObject)) {
-    throw new Error('Ordinal is not a DataPacketRequestOrdinalVDXFObject.');
-  }
-
-  const dataPacketDetail = ordinal.data;
+  const dataPacketDetail = detailOfType(ordinal, DataPacketRequestOrdinalVDXFObject).data;
 
   if (!dataPacketDetail.isValid()) {
     throw new Error('DataPacketRequestDetails is not valid.');
@@ -55,11 +52,10 @@ export async function generateDataPacketResponse(
   detailIndex: number,
   getState: () => RootState
 ): Promise<DataResponseOrdinalVDXFObject | null> {
-  const ordinalWrapper = request.details[detailIndex];
-
-  if (!(ordinalWrapper instanceof DataPacketRequestOrdinalVDXFObject)) {
-    throw new Error('Ordinal is not a DataPacketRequestOrdinalVDXFObject.');
-  }
+  const ordinalWrapper = detailOfType(
+    request.details[detailIndex],
+    DataPacketRequestOrdinalVDXFObject
+  );
 
   const state = getState();
   const chainId = state.chainMetadata.chainId;

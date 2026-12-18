@@ -1,7 +1,7 @@
 import {GenericRequest} from 'verus-typescript-primitives';
 
-import {API_PAY_VERUSPAY_INVOICE, NATIVE, POST} from '../../utils/constants';
-import {getApiData} from '../callCreator';
+import {API_PAY_VERUSPAY_INVOICE, NATIVE, POST} from '../../../utils/constants';
+import {getApiData} from '../../callCreator';
 
 import {VerusPayInvoicePayment} from './payVerusPayInvoicePreflight';
 
@@ -11,7 +11,8 @@ export const payVerusPayInvoice = async (
   chainId: string,
   request: GenericRequest,
   detailIndex: number,
-  payment: VerusPayInvoicePayment
+  payment: VerusPayInvoicePayment,
+  identity?: string
 ): Promise<{opid: string | null; txid: string | null}> => {
   try {
     const res = await getApiData(
@@ -22,6 +23,7 @@ export const payVerusPayInvoice = async (
         request: request.toBuffer().toString('hex'),
         detailIndex,
         ...payment,
+        identity,
       },
       POST,
       true

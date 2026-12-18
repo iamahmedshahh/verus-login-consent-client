@@ -15,6 +15,7 @@ import {checkLoginConsentRequest} from '#/features/login/loginConsentRequest';
 import {setChainMetadata} from '#/redux/reducers/chainMetadata/chainMetadata.actions';
 import {DeeplinkData} from '#/redux/reducers/deeplink/deeplinkSlice';
 import {setError} from '#/redux/reducers/error/error.actions';
+import {setAppAnswerers} from '#/redux/reducers/genericRequest/appAnswerersSlice';
 import {setAppOrDelegatorId} from '#/redux/reducers/genericRequest/appOrDelegatorIdSlice';
 import {setDefinedDataKeys} from '#/redux/reducers/genericRequest/definedDataKeysSlice';
 import {
@@ -31,6 +32,7 @@ import {setOriginApp} from '#/redux/reducers/origin/origin.actions';
 import {completeRequest, CompleteRequestResult} from '#/redux/reducers/rpc/rpcSlice';
 import {setSignatureInfo} from '#/redux/reducers/signatureInfo/signatureInfoSlice';
 import store, {AppDispatch, RootState} from '#/redux/store';
+import {getAppAnswerers} from '#/rpc/calls/getAppAnswerers';
 import {getBlock} from '#/rpc/calls/getBlock';
 import {getCurrency} from '#/rpc/calls/getCurrency';
 import {getIdentity} from '#/rpc/calls/getIdentity';
@@ -248,6 +250,13 @@ export class LoginConsent extends React.Component<LoginConsentProps, LoginConsen
     } else if (req instanceof GenericRequest) {
       await checkGenericRequest(chainId, req, store.getState, provisioningCapability);
       if (req.isSigned()) {
+        if (req.hasAppOrDelegatorID()) {
+          const identities = (store.getState().identity.identities as Identity[]).map(
+            id => id.identity.identityaddress
+          );
+          this.props.dispatch(setAppAnswerers(await getAppAnswerers(chainId, req, identities)));
+        }
+
         const signingId = req.signature.identityID.toIAddress();
         const signatureString = req.signature.signatureAsVch.toString('base64');
         const systemId = req.isTestnet() ? VRSCTEST_SYSTEM_ID : VRSC_SYSTEM_ID;

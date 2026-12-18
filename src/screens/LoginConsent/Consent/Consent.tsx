@@ -26,6 +26,7 @@ import PageLayout from '#/components/PageLayout';
 import {extractConsentDataV1, extractConsentDataV2} from '#/features/login/consentDataExtractors';
 import {useAppDispatch} from '#/redux/hooks';
 import {setError} from '#/redux/reducers/error/error.actions';
+import {answerableIdentities} from '#/redux/reducers/genericRequest/appAnswerersSlice';
 import {selectDetailById} from '#/redux/reducers/genericRequest/authenticationSlice';
 import {
   checkAndUpdateIdentities,
@@ -60,6 +61,9 @@ const Consent: React.FC<ConsentProps> = props => {
     (state: RootState) => state.genericRequest.appOrDelegatorId.identity
   );
   const identities = useSelector((state: RootState) => state.identity.identities) as Identity[];
+  const appAnswerers = useSelector(
+    (state: RootState) => state.genericRequest.appAnswerers.identities
+  );
   const activeIdentity = useSelector(
     (state: RootState) => state.identity.activeIdentity
   ) as Identity;
@@ -293,7 +297,7 @@ const Consent: React.FC<ConsentProps> = props => {
             sx={{textAlign: 'start'}}
             onChange={e => selectReplyIdentity(e.target.value)}
           >
-            {identities.map(id => (
+            {answerableIdentities(identities, appAnswerers).map(id => (
               <MenuItem key={id.identity.identityaddress} value={id.identity.identityaddress}>
                 {convertFqnToDisplayFormat(id.fullyqualifiedname)}
               </MenuItem>

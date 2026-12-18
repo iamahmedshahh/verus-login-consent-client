@@ -10,8 +10,7 @@ import {VerusIdInterface} from 'verusid-ts-client';
 
 import {validateRequestDetails} from '#/features/details/detailNavigation';
 import {RootState} from '#/redux/store';
-import {verifyGenericRequest} from '#/rpc/calls/verifyGenericRequest';
-import {Identity} from '#/types/identity';
+import {verifyGenericRequest} from '#/rpc/calls/GenericRequest/verifyGenericRequest';
 
 const UNSIGNED_DETAIL_TYPES = [
   VERUSPAY_INVOICE_DETAILS_VDXF_ORDINAL,
@@ -79,21 +78,6 @@ export async function checkGenericRequest(
     const verificationResult = await verifyGenericRequest(chainId, request, provisioningCapability);
     if (!verificationResult.verified) {
       throw new Error(verificationResult.message);
-    }
-
-    if (request.hasAppOrDelegatorID()) {
-      // Check the signing identity is in the wallet, so that the appOrDelegatorId is allowed
-      const signingId = request.signature.identityID.toIAddress();
-      const identities = getState().identity.identities as Identity[];
-      const found = identities.find(id => {
-        return id.identity.identityaddress === signingId;
-      });
-
-      if (!found) {
-        throw new Error(
-          `The signing identity is not in the wallet, so having an app or delegated ID is not allowed.`
-        );
-      }
     }
   }
 

@@ -1,5 +1,5 @@
-import {API_DISCOVER_SPENDABLE_KEY_CLAIMS, NATIVE, POST} from '../../utils/constants';
-import {getApiData} from '../callCreator';
+import {API_DISCOVER_SPENDABLE_KEY_CLAIMS, NATIVE, POST} from '../../../utils/constants';
+import {getApiData} from '../../callCreator';
 
 export interface SpendableKeyCurrency {
   currencyId: string;

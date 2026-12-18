@@ -1,13 +1,12 @@
 import {VerusPayInvoiceDetailsOrdinalVDXFObject} from 'verus-typescript-primitives';
 
-import {payVerusPayInvoicePreflight} from '#/rpc/calls/payVerusPayInvoicePreflight';
+import {payVerusPayInvoicePreflight} from '#/rpc/calls/Invoice/payVerusPayInvoicePreflight';
 
-import {DetailValidator} from './types';
+import {detailOfType} from '../details/detailOfType';
+import {DetailValidator} from '../details/types';
 
 export const validateVerusPayInvoiceDetail: DetailValidator = async (ordinal, request, chainId) => {
-  if (!(ordinal instanceof VerusPayInvoiceDetailsOrdinalVDXFObject)) {
-    throw new Error('Unable to handle non-invoice detail.');
-  }
+  detailOfType(ordinal, VerusPayInvoiceDetailsOrdinalVDXFObject);
 
   await payVerusPayInvoicePreflight(chainId, request, request.details.indexOf(ordinal));
 };

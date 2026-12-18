@@ -6,7 +6,6 @@ import {
   DataResponseDetails,
   DataResponseOrdinalVDXFObject,
   GenericRequest,
-  OrdinalVDXFObject,
   UserDataRequestDetails,
   UserDataRequestOrdinalVDXFObject,
   VdxfUniValue,
@@ -14,19 +13,18 @@ import {
 
 import {detailAdded, selectDetailById} from '#/redux/reducers/genericRequest/userDataSlice';
 import {AppDispatch, RootState} from '#/redux/store';
-import {getCredentialsByScope} from '#/rpc/calls/getCredentials';
+import {getCredentialsByScope} from '#/rpc/calls/AppEncryption/getCredentials';
 import {Identity} from '#/types/identity';
+
+import {detailOfType} from '../details/detailOfType';
+import {DetailValidator} from '../details/types';
 
 // Fetch the data from the identity and put it in the redux store.
 const getRequestedSigner = (detail: UserDataRequestDetails): string | null =>
   detail.hasSigner() ? (detail.signer?.toIAddress() ?? null) : null;
 
-export function validateUserDataDetail(ordinal: OrdinalVDXFObject): void {
-  if (!(ordinal instanceof UserDataRequestOrdinalVDXFObject)) {
-    throw new Error('Unable to handle non-user data detail.');
-  }
-
-  const detail = ordinal.data;
+export const validateUserDataDetail: DetailValidator = ordinal => {
+  const detail = detailOfType(ordinal, UserDataRequestOrdinalVDXFObject).data;
 
   if (!detail.isValid()) {
     throw new Error('Invalid user data detail.');
@@ -52,7 +50,7 @@ export function validateUserDataDetail(ordinal: OrdinalVDXFObject): void {
   if (detail.hasSigner() && !getRequestedSigner(detail)) {
     throw new Error('User data request contains an invalid requested signer.');
   }
-}
+};
 
 export async function prepareUserDataDetail(
   ordinal: UserDataRequestOrdinalVDXFObject,
@@ -125,13 +123,10 @@ export async function generateUserDataResponse(
   getState: () => RootState
 ): Promise<DataResponseOrdinalVDXFObject | null> {
   const state = getState();
-  const ordinalWrapper = request.details[detailIndex];
-
-  if (!(ordinalWrapper instanceof UserDataRequestOrdinalVDXFObject)) {
-    throw new Error('Detail is not a UserDataRequestOrdinalVDXFObject.');
-  }
-
-  const userDataRequestDetail = ordinalWrapper.data;
+  const userDataRequestDetail = detailOfType(
+    request.details[detailIndex],
+    UserDataRequestOrdinalVDXFObject
+  ).data;
 
   const userData = selectDetailById(state, detailIndex);
 

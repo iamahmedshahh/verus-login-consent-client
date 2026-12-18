@@ -6,7 +6,7 @@ import {
   getConstraintAddress,
   getConstraintDisplayName,
   getConstraintLabel,
-} from './constraintUtils';
+} from '../src/features/details/constraintUtils';
 
 describe('getConstraintAddress', () => {
   it('returns the i-address when toIAddress() succeeds', () => {

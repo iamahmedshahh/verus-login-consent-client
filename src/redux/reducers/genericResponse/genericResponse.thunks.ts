@@ -6,10 +6,11 @@ import {
   VerifiableSignatureData,
 } from 'verus-typescript-primitives';
 
+import {requestHashOf} from '#/features/genericRequest/requestHash';
 import {AppThunk} from '#/redux/hooks';
 import {setError} from '#/redux/reducers/error/error.actions';
 import {completeRequest} from '#/redux/reducers/rpc/rpcSlice';
-import {signGenericResponse} from '#/rpc/calls/signGenericResponse';
+import {signGenericResponse} from '#/rpc/calls/GenericResponse/signGenericResponse';
 import {Identity} from '#/types/identity';
 import BN from '#/utils/bn-polyfill';
 
@@ -52,7 +53,7 @@ export function finalizeGenericRequest(genericRequest: GenericRequest, chainId: 
 
       const response = new GenericResponse({
         requestID: genericRequest.requestID,
-        requestHash: genericRequest.getRawDataSha256(),
+        requestHash: requestHashOf(genericRequest),
         details: ordinals,
         signature,
         createdAt: new BN((Date.now() / 1000).toFixed(0)),

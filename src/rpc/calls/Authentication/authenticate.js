@@ -1,5 +1,5 @@
-import { API_AUTHENTICATE, ELECTRUM, ETH, POST, ERC20 } from "../../utils/constants";
-import { getApiData } from "../callCreator";
+import { API_AUTHENTICATE, ELECTRUM, ETH, POST, ERC20 } from "../../../utils/constants";
+import { getApiData } from "../../callCreator";
 
 /**
  * Authenticates a seed for eth and electrum modes. Returns true on success, throws

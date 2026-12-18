@@ -20,13 +20,14 @@ import {
 import {setActiveVerusId} from '#/redux/reducers/identity/identity.actions';
 import {AppDispatch, RootState} from '#/redux/store';
 import {getChainInfo} from '#/rpc/calls/chainInfo';
-import {executeIdentityUpdateRequest} from '#/rpc/calls/executeIdentityUpdateRequest';
+import {executeIdentityUpdateRequest} from '#/rpc/calls/IdentityUpdate/executeIdentityUpdateRequest';
 import {getIdentity} from '#/rpc/calls/getIdentity';
 import {Identity} from '#/types/identity';
 import {assertHasPrivateAddress, findIdentityToUpdate} from '#/utils/identity';
 import {capitalizeString} from '#/utils/stringUtils';
 import {getKnownVDXFKeyName} from '#/utils/vdxfTypeLabels';
 
+import {detailOfType} from '../details/detailOfType';
 import {DetailValidator} from '../details/types';
 
 const MAX_PRIMARY_ADDRESSES = 25;
@@ -186,15 +187,13 @@ async function assertIdentityUpdateConditions(
 }
 
 export const validateIdentityUpdateDetail: DetailValidator = async (ordinal, request, chainId) => {
-  if (!(ordinal instanceof IdentityUpdateRequestOrdinalVDXFObject)) {
-    throw new Error('Ordinal is not an IdentityUpdateRequestOrdinalVDXFObject.');
-  }
+  const detail = detailOfType(ordinal, IdentityUpdateRequestOrdinalVDXFObject).data;
 
-  if (!ordinal.data.identity) {
+  if (!detail.identity) {
     throw new Error('Invalid identity update detail: missing identity.');
   }
 
-  await assertIdentityUpdateConditions(ordinal.data, request, chainId);
+  await assertIdentityUpdateConditions(detail, request, chainId);
 };
 
 export async function prepareIdentityUpdateDetail(
@@ -267,15 +266,12 @@ export async function generateIdentityUpdateResponse(
   detailIndex: number,
   getState: () => RootState
 ) {
-  const ordinalWrapper = request.details[detailIndex];
   const state = getState();
   const chainId = state.chainMetadata.chainId;
-
-  if (!(ordinalWrapper instanceof IdentityUpdateRequestOrdinalVDXFObject)) {
-    throw new Error('Detail is not an IdentityUpdateRequestOrdinalVDXFObject');
-  }
-
-  const detail = ordinalWrapper.data;
+  const detail = detailOfType(
+    request.details[detailIndex],
+    IdentityUpdateRequestOrdinalVDXFObject
+  ).data;
 
   const label = state.genericRequest.shownNetworkFee.labels[detailIndex];
   if (label == null) throw new Error('Review the network fee before updating the identity.');

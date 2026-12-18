@@ -1,7 +1,7 @@
 import {GenericRequest} from 'verus-typescript-primitives';
 
-import {API_VERIFY_GENERIC_REQUEST, NATIVE, POST} from '../../utils/constants';
-import {getApiData} from '../callCreator';
+import {API_VERIFY_GENERIC_REQUEST, NATIVE, POST} from '../../../utils/constants';
+import {getApiData} from '../../callCreator';
 
 export const verifyGenericRequest = async (
   chainId: string,

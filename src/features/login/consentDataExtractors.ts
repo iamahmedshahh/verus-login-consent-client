@@ -1,4 +1,5 @@
 import {
+  AppAuthorizationRequestOrdinalVDXFObject,
   AppEncryptionRequestOrdinalVDXFObject,
   AuthenticationRequestOrdinalVDXFObject,
   DataPacketRequestOrdinalVDXFObject,
@@ -76,6 +77,9 @@ const describeRequestPart = (
   identities: Identity[]
 ): string => {
   if (detail instanceof AuthenticationRequestOrdinalVDXFObject) return 'Sign-in with VerusID';
+  if (detail instanceof AppAuthorizationRequestOrdinalVDXFObject) {
+    return "Approval for this app's delegate to send you requests";
+  }
   if (detail instanceof AppEncryptionRequestOrdinalVDXFObject) {
     return 'A private encryption address from your identity';
   }

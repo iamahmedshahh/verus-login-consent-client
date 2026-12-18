@@ -1,4 +1,5 @@
 import {
+  APP_AUTHORIZATION_REQUEST_VDXF_ORDINAL,
   APP_ENCRYPTION_REQUEST_VDXF_ORDINAL,
   AUTHENTICATION_REQUEST_VDXF_ORDINAL,
   DATA_PACKET_REQUEST_VDXF_ORDINAL,
@@ -13,6 +14,7 @@ import {
 
 import {AppDispatch, RootState} from '#/redux/store';
 import {
+  APP_AUTHORIZATION_REVIEW,
   APP_ENCRYPTION_REVIEW,
   CREDENTIALS_REVIEW,
   DATA_PACKET_REVIEW,
@@ -30,27 +32,25 @@ import {
   generateAppEncryptionResponse,
   prepareAppEncryptionDetail,
   validateAppEncryptionDetail,
-} from './appEncryption';
+} from '../AppEncryption/appEncryption';
 import {
   generateAuthenticationResponse,
   prepareAuthenticationDetail,
   validateAuthenticationDetail,
-} from './authentication';
+} from '../Authentication/authentication';
 import {generateDataPacketResponse, validateDataPacketDetail} from '../DataPacket/dataPacket';
 import {
   generateIdentityUpdateResponse,
   prepareIdentityUpdateDetail,
   validateIdentityUpdateDetail,
 } from '../IdentityUpdate/identityUpdate';
-import {validateProvisionIdentityDetail} from './provisionIdentity';
 import {validateSpendableKeyDetail} from '../SpendableKey/spendableKey';
-import {DetailMapEntry, 
-   DetailPrepFunction,
-   DetailResponse,
-   DetailResponseGenerator
-  } from './types';
-import {generateUserDataResponse, prepareUserDataDetail, validateUserDataDetail} from './userData';
-import {validateVerusPayInvoiceDetail} from './verusPayInvoice';
+
+import {generateAppAuthorizationResponse, validateAppAuthorizationDetail} from '../AppAuthorization/appAuthorization';
+import {validateProvisionIdentityDetail} from '../Provisioning/provisionIdentity';
+import {DetailMapEntry, DetailPrepFunction, DetailResponse, DetailResponseGenerator} from './types';
+import {generateUserDataResponse, prepareUserDataDetail, validateUserDataDetail} from '../UserData/userData';
+import {validateVerusPayInvoiceDetail} from '../Invoice/verusPayInvoice';
 
 const noOpPrepFunction: DetailPrepFunction = async () => {};
 
@@ -89,6 +89,13 @@ const DETAIL_MAP: Record<string, DetailMapEntry> = {
     prepFunction: prepareIdentityUpdateDetail,
     screens: [IDENTITY_UPDATE_CORE, IDENTITY_UPDATE_CONTENTMULTIMAP],
     responseGenerator: generateIdentityUpdateResponse,
+  },
+  [APP_AUTHORIZATION_REQUEST_VDXF_ORDINAL.toNumber()]: {
+    type: 'standard',
+    validate: validateAppAuthorizationDetail,
+    prepFunction: noOpPrepFunction,
+    screens: [APP_AUTHORIZATION_REVIEW],
+    responseGenerator: generateAppAuthorizationResponse,
   },
   [APP_ENCRYPTION_REQUEST_VDXF_ORDINAL.toNumber()]: {
     type: 'standard',

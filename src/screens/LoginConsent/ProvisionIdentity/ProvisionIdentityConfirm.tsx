@@ -26,7 +26,7 @@ import {SnackbarAlert} from '#/components/SnackbarAlert';
 import {
   extractGenericProvisioningRequestContext,
   extractProvisioningRequestContextV1
-} from '#/features/login/provisionIdentityDataExtractors';
+} from '#/features/Provisioning/provisionIdentityDataExtractors';
 import {useAppDispatch} from '#/redux/hooks';
 import {
   navigateBackGenericRequest,
@@ -42,9 +42,9 @@ import {
 import {RootState} from '#/redux/store';
 import {getIdentity} from '#/rpc/calls/getIdentity';
 import {getVdxfId} from '#/rpc/calls/getVdxfId';
-import {submitIdProvisioningRequest} from '#/rpc/calls/provisioningTransport';
-import {signIdProvisioningRequest} from '#/rpc/calls/signIdProvisioningRequest';
-import {verifyIdProvisioningResponse} from '#/rpc/calls/verifyIdProvisioningResponse';
+import {submitIdProvisioningRequest} from '#/rpc/calls/Provisioning/provisioningTransport';
+import {signIdProvisioningRequest} from '#/rpc/calls/Provisioning/signIdProvisioningRequest';
+import {verifyIdProvisioningResponse} from '#/rpc/calls/Provisioning/verifyIdProvisioningResponse';
 import {PROVISIONING_FORM, PROVISIONING_RESULT} from '#/utils/constants';
 
 interface SubmissionError {

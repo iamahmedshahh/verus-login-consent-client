@@ -5,8 +5,8 @@ import {
   API_SUBMIT_ID_PROVISIONING_REQUEST,
   NATIVE,
   POST,
-} from '../../utils/constants';
-import {getApiData} from '../callCreator';
+} from '../../../utils/constants';
+import {getApiData} from '../../callCreator';
 
 // The consent window can't reach the provisioning service itself. Verus Desktop sends the
 // signed request to the webhook named in the original request, for this capability only.

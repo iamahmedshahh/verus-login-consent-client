@@ -1,7 +1,7 @@
 import {GenericRequest, SignatureJsonDataInterface} from 'verus-typescript-primitives';
 
-import {API_SIGN_DATA_PACKET, NATIVE, POST} from '../../utils/constants';
-import {getApiData} from '../callCreator';
+import {API_SIGN_DATA_PACKET, NATIVE, POST} from '../../../utils/constants';
+import {getApiData} from '../../callCreator';
 
 // Desktop reads the item (signable objects first, then statements) from the request, shows it in
 // its own approval and returns its signature.

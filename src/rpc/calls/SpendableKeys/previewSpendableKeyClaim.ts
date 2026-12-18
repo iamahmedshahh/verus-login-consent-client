@@ -2,8 +2,8 @@ import {GenericRequest} from 'verus-typescript-primitives';
 
 import {NetworkFeeSummary} from '#/types/networkFee';
 
-import {API_PREVIEW_SPENDABLE_KEY_CLAIM, NATIVE, POST} from '../../utils/constants';
-import {getApiData} from '../callCreator';
+import {API_PREVIEW_SPENDABLE_KEY_CLAIM, NATIVE, POST} from '../../../utils/constants';
+import {getApiData} from '../../callCreator';
 
 import {SpendableKeyCurrency} from './discoverSpendableKeyClaims';
 

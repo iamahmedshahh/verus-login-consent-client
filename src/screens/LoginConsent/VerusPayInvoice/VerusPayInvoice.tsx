@@ -23,12 +23,12 @@ import {useAppDispatch} from '#/redux/hooks';
 import {setError} from '#/redux/reducers/error/error.actions';
 import {navigateGenericRequest} from '#/redux/reducers/navigation/navigationSlice';
 import {RootState} from '#/redux/store';
-import {payVerusPayInvoice} from '#/rpc/calls/payVerusPayInvoice';
+import {payVerusPayInvoice} from '#/rpc/calls/Invoice/payVerusPayInvoice';
 import {
   payVerusPayInvoicePreflight,
   VerusPayInvoicePayment,
   VerusPayInvoicePreflight,
-} from '#/rpc/calls/payVerusPayInvoicePreflight';
+} from '#/rpc/calls/Invoice/payVerusPayInvoicePreflight';
 import {convertFqnToDisplayFormat} from '#/utils/fullyqualifiedname';
 
 interface VerusPayInvoiceProps {
@@ -51,6 +51,7 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
   const deeplinkData = useSelector((state: RootState) => state.deeplink.data);
   const currentDetailIndex = useSelector((state: RootState) => state.navigation.currentDetailIndex);
   const chainId = useSelector((state: RootState) => state.chainMetadata.chainId);
+  const activeIdentity = useSelector((state: RootState) => state.identity.activeIdentity);
 
   const [loading, setLoading] = useState(true);
   const [preflight, setPreflight] = useState<VerusPayInvoicePreflight | null>(null);
@@ -148,10 +149,13 @@ const VerusPayInvoice: React.FC<VerusPayInvoiceProps> = props => {
         source
       );
 
-      const {opid, txid} = await payVerusPayInvoice(chainId, deeplinkData, currentDetailIndex, {
-        ...paymentToSend,
-        networkFee,
-      });
+      const {opid, txid} = await payVerusPayInvoice(
+        chainId,
+        deeplinkData,
+        currentDetailIndex,
+        {...paymentToSend, networkFee},
+        deeplinkData.hasAppOrDelegatorID() ? activeIdentity?.identity?.identityaddress : undefined
+      );
 
       setPaidPayment({payment: paymentToSend, opid, txid});
     } catch (e: unknown) {

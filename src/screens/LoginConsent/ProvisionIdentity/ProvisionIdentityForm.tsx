@@ -21,7 +21,7 @@ import {
   extractProvisionIdentityDataV1,
   extractProvisionIdentityDataV2,
   ProvisioningInfoItem,
-} from '#/features/login/provisionIdentityDataExtractors';
+} from '#/features/Provisioning/provisionIdentityDataExtractors';
 import {useAppDispatch} from '#/redux/hooks';
 import {
   navigateBackGenericRequest,

@@ -12,7 +12,7 @@ export const loadIdentities = async (chainId) => {
 
     // listidentities has no fully qualified names, which tell a sub-ID apart from an ID with the
     // same name. An ID whose parent is the chain is name.chain@, so only sub-IDs need getidentity.
-    const identities = nativeIdentities.result.filter(id => id.cansignfor)
+    const identities = nativeIdentities.result.filter(id => id.canspendfor)
 
     return await Promise.all(identities.map(async id => {
       const isRootIdentity = id.identity.parent === id.identity.systemid

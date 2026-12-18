@@ -1,7 +1,7 @@
 import {GenericRequest} from 'verus-typescript-primitives';
 
-import {API_UNLOCK_SPENDABLE_KEY, NATIVE, POST} from '../../utils/constants';
-import {getApiData} from '../callCreator';
+import {API_UNLOCK_SPENDABLE_KEY, NATIVE, POST} from '../../../utils/constants';
+import {getApiData} from '../../callCreator';
 
 export interface UnlockedSpendableKey {
   address: string;

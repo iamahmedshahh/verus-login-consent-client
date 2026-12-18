@@ -1,5 +1,6 @@
 import BN from 'bn.js';
 import {
+  AppAuthorizationRequestOrdinalVDXFObject,
   AppEncryptionRequestOrdinalVDXFObject,
   AuthenticationRequestDetails,
   AuthenticationRequestOrdinalVDXFObject,
@@ -13,7 +14,9 @@ import {detailAdded, selectDetailById} from '#/redux/reducers/genericRequest/aut
 import {AppDispatch, RootState} from '#/redux/store';
 import {unixToDate} from '#/utils/math';
 
-import {getConstraintLabel, resolveConstraintFriendlyNames} from './constraintUtils';
+import {getConstraintLabel, resolveConstraintFriendlyNames} from '../details/constraintUtils';
+import {detailOfType} from '../details/detailOfType';
+import {DetailValidator} from '../details/types';
 
 function getExpiryLabel(authRequestDetail: AuthenticationRequestDetails): string | null {
   if (!authRequestDetail.hasExpiryTime()) return null;
@@ -32,17 +35,15 @@ export function assertAuthenticationRequestNotExpired(
   }
 }
 
-export function validateAuthenticationDetail(ordinal: OrdinalVDXFObject): void {
-  if (!(ordinal instanceof AuthenticationRequestOrdinalVDXFObject)) {
-    throw new Error('Ordinal is not an AuthenticationRequestOrdinalVDXFObject.');
-  }
+export const validateAuthenticationDetail: DetailValidator = ordinal => {
+  const detail = detailOfType(ordinal, AuthenticationRequestOrdinalVDXFObject).data;
 
-  if (!ordinal.data.isValid()) {
+  if (!detail.isValid()) {
     throw new Error('AuthenticationRequestDetails is not valid.');
   }
 
-  assertAuthenticationRequestNotExpired(ordinal.data);
-}
+  assertAuthenticationRequestNotExpired(detail);
+};
 
 export async function prepareAuthenticationDetail(
   ordinal: OrdinalVDXFObject,
@@ -96,18 +97,21 @@ export async function generateAuthenticationResponse(
   request: GenericRequest,
   detailIndex: number
 ): Promise<AuthenticationResponseOrdinalVDXFObject | null> {
-  const ordinalWrapper = request.details[detailIndex];
-
-  if (!(ordinalWrapper instanceof AuthenticationRequestOrdinalVDXFObject)) {
-    throw new Error('Detail is not an AuthenticationRequestOrdinalVDXFObject.');
-  }
-
-  const authRequestDetail = ordinalWrapper.data;
+  const authRequestDetail = detailOfType(
+    request.details[detailIndex],
+    AuthenticationRequestOrdinalVDXFObject
+  ).data;
 
   // Checked again here: the user may have left the window open past the expiry.
   assertAuthenticationRequestNotExpired(authRequestDetail);
 
-  if (request.details.some(detail => detail instanceof AppEncryptionRequestOrdinalVDXFObject)) {
+  if (
+    request.details.some(
+      detail =>
+        detail instanceof AppEncryptionRequestOrdinalVDXFObject ||
+        detail instanceof AppAuthorizationRequestOrdinalVDXFObject
+    )
+  ) {
     return null;
   }
 

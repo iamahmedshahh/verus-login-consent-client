@@ -21,6 +21,7 @@ import {createAndSignLoginResponse} from '#/features/login/loginResponse';
 import {useAppDispatch} from '#/redux/hooks';
 import {setCredentials} from '#/redux/reducers/credentials/credentials.actions';
 import {setError} from '#/redux/reducers/error/error.actions';
+import {answerableIdentities} from '#/redux/reducers/genericRequest/appAnswerersSlice';
 import {
   checkAndUpdateIdentities,
   setActiveVerusId,
@@ -33,7 +34,7 @@ import {
   startDetour,
 } from '#/redux/reducers/navigation/navigationSlice';
 import {RootState} from '#/redux/store';
-import {getCredentialsByScope} from '#/rpc/calls/getCredentials';
+import {getCredentialsByScope} from '#/rpc/calls/AppEncryption/getCredentials';
 import {Identity} from '#/types/identity';
 import {
   CONSENT_TO_SCOPE,
@@ -57,6 +58,9 @@ const Login = (props: LoginProps) => {
   const signatureInfo = useSelector((state: RootState) => state.signatureInfo);
   const [loading, setLoading] = useState<boolean>(false);
   const identities = useSelector((state: RootState) => state.identity.identities) as Identity[];
+  const appAnswerers = useSelector(
+    (state: RootState) => state.genericRequest.appAnswerers.identities
+  );
   const activeIdentity = useSelector(
     (state: RootState) => state.identity.activeIdentity
   ) as Identity;
@@ -79,7 +83,7 @@ const Login = (props: LoginProps) => {
     provisioningDetailIndex,
   } = loginData;
 
-  const filteredIdentities = filterIdentities(identities);
+  const filteredIdentities = answerableIdentities(filterIdentities(identities), appAnswerers);
   const hasIdentities = filteredIdentities.length > 0;
 
   const [includeCredentials, setIncludeCredentials] = useState(hasRequestedCredentials);

@@ -8,11 +8,12 @@ import {
 } from 'verus-typescript-primitives';
 
 import {RootState} from '#/redux/store';
-import {executeAppEncryptionRequest} from '#/rpc/calls/executeAppEncryptionRequest';
+import {executeAppEncryptionRequest} from '#/rpc/calls/AppEncryption/executeAppEncryptionRequest';
 import {Identity} from '#/types/identity';
 import {assertHasPrivateAddress} from '#/utils/identity';
 
-import {DetailPrepFunction, DetailValidator} from './types';
+import {detailOfType} from '../details/detailOfType';
+import {DetailPrepFunction, DetailValidator} from '../details/types';
 
 const MAX_ENCRYPTION_INDEX = 2147483647;
 
@@ -26,11 +27,7 @@ const assertEncryptionIndex = (
 };
 
 export const validateAppEncryptionDetail: DetailValidator = ordinal => {
-  if (!(ordinal instanceof AppEncryptionRequestOrdinalVDXFObject)) {
-    throw new Error('Ordinal is not an AppEncryptionRequestOrdinalVDXFObject.');
-  }
-
-  const detail: AppEncryptionRequestDetails = ordinal.data;
+  const detail = detailOfType(ordinal, AppEncryptionRequestOrdinalVDXFObject).data;
 
   if (!detail.isValid()) {
     throw new Error('Invalid app encryption request detail.');
@@ -64,13 +61,10 @@ export async function generateAppEncryptionResponse(
   detailIndex: number,
   getState: () => RootState
 ): Promise<DataResponseOrdinalVDXFObject> {
-  const ordinalWrapper = request.details[detailIndex];
-
-  if (!(ordinalWrapper instanceof AppEncryptionRequestOrdinalVDXFObject)) {
-    throw new Error('Detail is not an AppEncryptionRequestOrdinalVDXFObject.');
-  }
-
-  const requestDetail: AppEncryptionRequestDetails = ordinalWrapper.data;
+  const requestDetail = detailOfType(
+    request.details[detailIndex],
+    AppEncryptionRequestOrdinalVDXFObject
+  ).data;
 
   // checkGenericRequest refuses these already. Like Verus Mobile, the keys are never sent unencrypted.
   if (!requestDetail.hasEncryptResponseToAddress()) {

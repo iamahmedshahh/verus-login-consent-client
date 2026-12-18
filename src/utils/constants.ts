@@ -42,6 +42,10 @@ export const API_EXECUTE_IDENTITY_UPDATE_REQUEST =
 export const API_PREVIEW_IDENTITY_UPDATE_REQUEST =
   'verusid/identity/preview_identity_update_request';
 export const API_EXECUTE_APP_ENCRYPTION_REQUEST = 'verusid/generic/execute_app_encryption_request';
+export const API_APP_ANSWERERS = 'verusid/generic/app_answerers';
+export const API_PREVIEW_APP_AUTHORIZATION = 'verusid/generic/preview_app_authorization';
+export const API_APPROVE_APP_AUTHORIZATION = 'verusid/generic/approve_app_authorization';
+export const API_APP_AUTHORIZATION_STATUS = 'verusid/generic/app_authorization_status';
 export const API_SIGN_ID_PROVISIONING_REQUEST = 'verusid/provision/sign_id_provisioning_request';
 export const API_SUBMIT_ID_PROVISIONING_REQUEST =
   'verusid/provision/submit_id_provisioning_request';

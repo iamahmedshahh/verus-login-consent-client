@@ -1,7 +1,7 @@
 import {GenericRequest} from 'verus-typescript-primitives';
 
-import {API_PAY_VERUSPAY_INVOICE_PREFLIGHT, NATIVE, POST} from '../../utils/constants';
-import {getApiData} from '../callCreator';
+import {API_PAY_VERUSPAY_INVOICE_PREFLIGHT, NATIVE, POST} from '../../../utils/constants';
+import {getApiData} from '../../callCreator';
 
 // A sendcurrency source (R*, *, or a VerusID's i-address) and its balance in the invoice currency.
 export interface VerusPayInvoiceSource {

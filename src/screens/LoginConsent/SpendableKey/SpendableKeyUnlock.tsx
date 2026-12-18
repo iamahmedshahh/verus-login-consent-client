@@ -28,14 +28,14 @@ import {
   claimSpendableKey,
   SpendableKeyClaimResult,
   SpendableKeyClaimResults,
-} from '#/rpc/calls/claimSpendableKey';
+} from '#/rpc/calls/SpendableKeys/claimSpendableKey';
 import {
   discoverSpendableKeyClaims,
   SpendableKeyClaims,
-} from '#/rpc/calls/discoverSpendableKeyClaims';
+} from '#/rpc/calls/SpendableKeys/discoverSpendableKeyClaims';
 import {getAddresses} from '#/rpc/calls/getAddresses';
-import {previewSpendableKeyClaim} from '#/rpc/calls/previewSpendableKeyClaim';
-import {unlockSpendableKey} from '#/rpc/calls/unlockSpendableKey';
+import {previewSpendableKeyClaim} from '#/rpc/calls/SpendableKeys/previewSpendableKeyClaim';
+import {unlockSpendableKey} from '#/rpc/calls/SpendableKeys/unlockSpendableKey';
 import {NetworkFeeSummary} from '#/types/networkFee';
 import {convertFqnToDisplayFormat} from '#/utils/fullyqualifiedname';
 
