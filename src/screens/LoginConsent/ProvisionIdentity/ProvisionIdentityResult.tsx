@@ -77,7 +77,10 @@ export const checkForProvisioningStatus = async (
     // Desktop reads the status URI the provisioning service returned for this ticket.
     const response = await getIdProvisioningStatus(provisioningCapability, infoUri);
     const provisioningResponse = new LoginConsentProvisioningResponse(response);
-    const verificationCheck = await verifyIdProvisioningResponse(provisioningResponse);
+    const verificationCheck = await verifyIdProvisioningResponse(
+      provisioningResponse,
+      provisioningCapability
+    );
     const verified = verificationCheck.verified;
 
     if (provisioningResponse.signing_id !== signerId || !verified) {

@@ -66,6 +66,7 @@ const updateReduxStore = (data: IpcPushMessage): void => {
       id: data.data.deeplink.id,
       data: deeplinkData,
       provisioningCapability: data.data.provisioning_capability ?? null,
+      provisioningError: data.data.provisioning_error ?? null,
     })
   );
 

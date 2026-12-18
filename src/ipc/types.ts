@@ -33,6 +33,7 @@ export interface IpcPushData {
   deeplink: DeeplinkPayload;
   // Verus Desktop's one-time ticket, only for a request that asks to provision an identity.
   provisioning_capability?: string | null;
+  provisioning_error?: string | null;
 }
 
 export interface IpcInitMessage {

@@ -56,11 +56,12 @@ const handleProvisioningResponse = async (
   response: LoginConsentProvisioningResponseInterface,
   requestedId: string,
   requestedFqn: string,
-  signerId: string
+  signerId: string,
+  provisioningCapability: string
 ): Promise<void> => {
   const res = new LoginConsentProvisioningResponse(response);
 
-  const verificationCheck = await verifyIdProvisioningResponse(res);
+  const verificationCheck = await verifyIdProvisioningResponse(res, provisioningCapability);
   const verified = verificationCheck.verified;
 
   if (!verified) throw new Error('Failed to verify response from the provisioning service.');
@@ -255,7 +256,13 @@ const ProvisionIdentityConfirm: React.FC = () => {
         provisioningCapability,
         signedRequest
       );
-      await handleProvisioningResponse(provisionResponse, nameId, requestedFqn, signerId);
+      await handleProvisioningResponse(
+        provisionResponse,
+        nameId,
+        requestedFqn,
+        signerId,
+        provisioningCapability
+      );
 
       const provName = (await getIdentity(chainId, signerId)).identity.name;
       onSuccess(provisionResponse, requestedFqn, provName, nameId);

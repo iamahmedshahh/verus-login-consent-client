@@ -66,6 +66,7 @@ const Login = (props: LoginProps) => {
   ) as Identity;
   const deeplinkData = useSelector((state: RootState) => state.deeplink.data);
   const provisionedId = useSelector((state: RootState) => state.provision.requestedId);
+  const provisioningError = useSelector((state: RootState) => state.deeplink.provisioningError);
   const currentDetailIndex =
     useSelector((state: RootState) => state.navigation.currentDetailIndex) || 0;
 
@@ -295,10 +296,15 @@ const Login = (props: LoginProps) => {
             flex: 1,
           }}
         >
+          {provisioningError != null && (
+            <Alert severity="warning" sx={{mb: 2, width: '90%', textAlign: 'left'}}>
+              {provisioningError}
+            </Alert>
+          )}
           <Button
             variant="contained"
             color="primary"
-            disabled={loading}
+            disabled={loading || provisioningError != null}
             onClick={() => tryProvision()}
             style={{
               width: 240,

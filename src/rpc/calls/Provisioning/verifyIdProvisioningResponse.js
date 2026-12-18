@@ -1,13 +1,14 @@
 import { API_VERIFY_ID_PROVISIONING_RESPONSE, NATIVE, POST } from "../../../utils/constants";
 import { getApiData } from "../../callCreator";
 
-export const verifyIdProvisioningResponse = async (response) => {
+export const verifyIdProvisioningResponse = async (response, capability) => {
   try {
     const res = await getApiData(
       NATIVE,
       API_VERIFY_ID_PROVISIONING_RESPONSE,
       {
         response,
+        capability,
       },
       POST,
       true

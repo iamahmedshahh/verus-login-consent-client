@@ -12,12 +12,14 @@ export interface DeeplinkState {
   data: DeeplinkData | null;
   // Verus Desktop's ticket for provisioning an identity from this request, or null.
   provisioningCapability: string | null;
+  provisioningError: string | null;
 }
 
 const initialState: DeeplinkState = {
   id: '',
   data: null,
   provisioningCapability: null,
+  provisioningError: null,
 };
 
 const deeplinkSlice = createSlice({
@@ -30,11 +32,13 @@ const deeplinkSlice = createSlice({
         id: string;
         data: DeeplinkData;
         provisioningCapability?: string | null;
+        provisioningError?: string | null;
       }>
     ) => {
       state.id = action.payload.id;
       state.data = action.payload.data;
       state.provisioningCapability = action.payload.provisioningCapability ?? null;
+      state.provisioningError = action.payload.provisioningError ?? null;
     },
   },
 });
