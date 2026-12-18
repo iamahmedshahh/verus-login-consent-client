@@ -13,7 +13,7 @@ import {
 import {RootState} from '#/redux/store';
 import {signGenericResponse} from '#/rpc/calls/GenericResponse/signGenericResponse';
 
-import {finalizeGenericRequest} from './genericResponse.thunks';
+import {finalizeGenericRequest} from '../src/redux/reducers/genericResponse/genericResponse.thunks';
 
 // Factories keep the real daemon calls (and the store they load) out of the test.
 jest.mock('#/rpc/calls/signGenericResponse', () => ({signGenericResponse: jest.fn()}));

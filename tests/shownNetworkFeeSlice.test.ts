@@ -1,4 +1,4 @@
-import shownNetworkFeeReducer, {setShownNetworkFee} from './shownNetworkFeeSlice';
+import shownNetworkFeeReducer, {setShownNetworkFee} from '../src/redux/reducers/genericRequest/shownNetworkFeeSlice';
 
 describe('shownNetworkFeeSlice', () => {
   it('starts with no fee shown', () => {

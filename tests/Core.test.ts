@@ -2,7 +2,7 @@ import {CompactIAddressObject, IdentityUpdateRequestDetails} from 'verus-typescr
 
 import {Identity} from '#/types/identity';
 
-import {describeControlAfterUpdate, planPrimaryAddresses, primaryAddressWarnings} from './Core';
+import {describeControlAfterUpdate, planPrimaryAddresses, primaryAddressWarnings} from '../src/screens/LoginConsent/IdentityUpdate/Core';
 
 jest.mock('#/rpc/callCreator', () => ({getApiData: jest.fn()}));
 

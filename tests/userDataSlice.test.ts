@@ -3,7 +3,7 @@ import {CredentialJson} from 'verus-typescript-primitives';
 import {SET_ACTIVE_IDENTITY} from '#/redux/reducers/identity/identity.types';
 import {RootState} from '#/redux/store';
 
-import userDataReducer, {detailAdded, detailUpdated, selectDetailById} from './userDataSlice';
+import userDataReducer, {detailAdded, detailUpdated, selectDetailById} from '../src/redux/reducers/genericRequest/userDataSlice';
 
 describe('userDataSlice', () => {
   const mockCredentialJson: CredentialJson = {
