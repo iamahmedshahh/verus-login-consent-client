@@ -61,6 +61,9 @@ const Login = (props: LoginProps) => {
   const appAnswerers = useSelector(
     (state: RootState) => state.genericRequest.appAnswerers.identities
   );
+  const answerersNotice = useSelector(
+    (state: RootState) => state.genericRequest.appAnswerers.notice
+  );
   const activeIdentity = useSelector(
     (state: RootState) => state.identity.activeIdentity
   ) as Identity;
@@ -278,6 +281,11 @@ const Login = (props: LoginProps) => {
                 />
               )}
             </div>
+            {answerersNotice != null && (
+              <Alert severity="info" sx={{mt: 1, textAlign: 'left'}}>
+                {answerersNotice}
+              </Alert>
+            )}
           </FormControl>
         ) : (
           <Alert severity="warning" sx={{mt: 2, width: '90%', textAlign: 'left'}}>

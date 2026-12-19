@@ -244,12 +244,10 @@ export class LoginConsent extends React.Component<LoginConsentProps, LoginConsen
     } else if (req instanceof GenericRequest) {
       await checkGenericRequest(chainId, req, store.getState, provisioningCapability);
       if (req.isSigned()) {
-        if (req.hasAppOrDelegatorID()) {
-          const identities = (store.getState().identity.identities as Identity[]).map(
-            id => id.identity.identityaddress
-          );
-          this.props.dispatch(setAppAnswerers(await getAppAnswerers(chainId, req, identities)));
-        }
+        const identities = (store.getState().identity.identities as Identity[]).map(
+          id => id.identity.identityaddress
+        );
+        this.props.dispatch(setAppAnswerers(await getAppAnswerers(chainId, req, identities)));
 
         const signingId = req.signature.identityID.toIAddress();
         const signatureString = req.signature.signatureAsVch.toString('base64');

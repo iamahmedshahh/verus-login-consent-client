@@ -4,18 +4,21 @@ import {Identity} from '#/types/identity';
 
 export interface AppAnswerersState {
   identities: string[] | null;
+  notice: string | null;
 }
 
 const initialState: AppAnswerersState = {
   identities: null,
+  notice: null,
 };
 
 const appAnswerersSlice = createSlice({
   name: 'appAnswerers',
   initialState,
   reducers: {
-    setAppAnswerers: (state, action: PayloadAction<string[] | null>) => {
-      state.identities = action.payload;
+    setAppAnswerers: (state, action: PayloadAction<AppAnswerersState>) => {
+      state.identities = action.payload.identities;
+      state.notice = action.payload.notice;
     },
   },
 });
