@@ -15,7 +15,7 @@ import {payVerusPayInvoicePreflight} from '#/rpc/calls/Invoice/payVerusPayInvoic
 import {validateRequestDetails} from '../src/features/details/detailNavigation';
 import {validateVerusPayInvoiceDetail} from '../src/features/Invoice/verusPayInvoice';
 
-jest.mock('#/rpc/calls/payVerusPayInvoicePreflight');
+jest.mock('#/rpc/calls/Invoice/payVerusPayInvoicePreflight');
 
 const mockedPreflight = jest.mocked(payVerusPayInvoicePreflight);
 
@@ -64,7 +64,7 @@ describe('validateVerusPayInvoiceDetail', () => {
     const request = new GenericRequest({details: [detail]});
 
     await expect(validateVerusPayInvoiceDetail(detail, request, 'VRSCTEST')).rejects.toThrow(
-      'Unable to handle non-invoice detail.'
+      'The request detail has an unexpected type.'
     );
     expect(mockedPreflight).not.toHaveBeenCalled();
   });

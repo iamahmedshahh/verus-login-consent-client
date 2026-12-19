@@ -34,13 +34,13 @@ import {generateIdentityUpdateResponse} from '../src/features/IdentityUpdate/ide
 import {generateUserDataResponse} from '../src/features/UserData/userData';
 
 jest.mock('#/rpc/callCreator', () => ({getApiData: jest.fn()}));
-jest.mock('#/rpc/calls/executeAppEncryptionRequest', () => ({
+jest.mock('#/rpc/calls/AppEncryption/executeAppEncryptionRequest', () => ({
   executeAppEncryptionRequest: jest.fn(),
 }));
-jest.mock('#/rpc/calls/executeIdentityUpdateRequest', () => ({
+jest.mock('#/rpc/calls/IdentityUpdate/executeIdentityUpdateRequest', () => ({
   executeIdentityUpdateRequest: jest.fn(),
 }));
-jest.mock('#/rpc/calls/signDataPacket', () => ({signDataPacket: jest.fn()}));
+jest.mock('#/rpc/calls/DataPacket/signDataPacket', () => ({signDataPacket: jest.fn()}));
 
 const CHAIN_ID = 'VRSCTEST';
 const SYSTEM = 'iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq';

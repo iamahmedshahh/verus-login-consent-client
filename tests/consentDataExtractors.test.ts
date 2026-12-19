@@ -27,7 +27,7 @@ import {
 
 import {Identity} from '#/types/identity';
 
-import {extractConsentDataV1, extractConsentDataV2} from './consentDataExtractors';
+import {extractConsentDataV1, extractConsentDataV2} from '../src/features/login/consentDataExtractors';
 
 const SYSTEM = 'iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq';
 const SIGNER = 'i5f5njYtso65186mo5WHMkRme9YG6hrZE2';

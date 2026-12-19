@@ -6,7 +6,7 @@ import {
   SpendableKeyDetailsOrdinalVDXFObject,
 } from 'verus-typescript-primitives';
 
-import {extractSpendableKeyData} from '../SpendableKey/spendableKeyDataExtractors';
+import {extractSpendableKeyData} from '../src/features/SpendableKey/spendableKeyDataExtractors';
 
 // Built like a Verus Mobile gift card, then read back the way Desktop hands deeplinks to this client.
 const giftCardRequest = (details: SpendableKeyDetails): GenericRequest => {

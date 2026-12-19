@@ -1,8 +1,9 @@
 import {
+  AuthenticationRequestDetails,
+  AuthenticationRequestOrdinalVDXFObject,
   CompactIAddressObject,
   DATA_TYPE_STRING,
   GenericRequest,
-  IDENTITY_CREDENTIAL,
   IdentityUpdateRequestDetails,
   IdentityUpdateRequestOrdinalVDXFObject,
   IdentityUpdateResponseOrdinalVDXFObject,
@@ -11,35 +12,30 @@ import {
 } from 'verus-typescript-primitives';
 
 import {RootState} from '#/redux/store';
-import {getChainInfo} from '#/rpc/calls/chainInfo';
 import {executeIdentityUpdateRequest} from '#/rpc/calls/IdentityUpdate/executeIdentityUpdateRequest';
-import {getIdentity} from '#/rpc/calls/getIdentity';
-import {Identity} from '#/types/identity';
+import {previewIdentityUpdateRequest} from '#/rpc/calls/IdentityUpdate/previewIdentityUpdateRequest';
 
 import {generateIdentityUpdateResponse, validateIdentityUpdateDetail} from '../src/features/IdentityUpdate/identityUpdate';
 
-jest.mock('#/rpc/calls/chainInfo');
-jest.mock('#/rpc/calls/getIdentity');
-jest.mock('#/rpc/calls/executeIdentityUpdateRequest');
+jest.mock('#/rpc/calls/IdentityUpdate/executeIdentityUpdateRequest');
+jest.mock('#/rpc/calls/IdentityUpdate/previewIdentityUpdateRequest');
 
-const mockedGetChainInfo = jest.mocked(getChainInfo);
-const mockedGetIdentity = jest.mocked(getIdentity);
 const mockedExecute = jest.mocked(executeIdentityUpdateRequest);
+const mockedPreview = jest.mocked(previewIdentityUpdateRequest);
 
 const CHAIN_ID = 'VRSCTEST';
 const SYSTEM = toIAddress('VRSCTEST');
 const SIGNER = toIAddress('lab', 'VRSCTEST');
-const PRIMARY = 'RBKBg2ceBN1JS9srLgWpQXEE9ojNBt7dBF';
 const SECOND_PRIMARY = 'RMmo5QHeivFRXkXBbphZdRk29hi7pfE3aV';
 const TXID = 'ab'.repeat(32);
 
 const note = (key: string) => ({contentmultimap: {[key]: [{[DATA_TYPE_STRING.vdxfid]: 'note'}]}});
 
-const createUpdate = (changes: object = {}, conditions: object = {}) =>
+const createUpdate = (changes: object = {}) =>
   new IdentityUpdateRequestOrdinalVDXFObject({
     data: IdentityUpdateRequestDetails.fromCLIJson(
       {name: 'sub', parent: SIGNER, ...changes},
-      {requestid: CompactIAddressObject.fromAddress(SIGNER).toJson(), ...conditions}
+      {requestid: CompactIAddressObject.fromAddress(SIGNER).toJson()}
     ),
   });
 
@@ -56,86 +52,45 @@ const createRequest = (update: IdentityUpdateRequestOrdinalVDXFObject) => {
   return request;
 };
 
-const currentIdentity = (identity: object = {}, canspendfor = true) =>
-  ({
-    txid: TXID,
-    canspendfor,
-    identity: {flags: 0, primaryaddresses: [PRIMARY], minimumsignatures: 1, ...identity},
-  }) as unknown as Identity;
-
-const validate = (update: IdentityUpdateRequestOrdinalVDXFObject) =>
-  validateIdentityUpdateDetail(update, createRequest(update), CHAIN_ID);
-
 describe('identityUpdate', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockedGetChainInfo.mockResolvedValue({chainid: SYSTEM, blocks: 1000});
-    mockedGetIdentity.mockResolvedValue(currentIdentity());
   });
 
   describe('validateIdentityUpdateDetail', () => {
-    it("should accept a key under the signer's full name", async () => {
-      await expect(validate(createUpdate(note('lab.vrsctest::lab.note')))).resolves.toBeUndefined();
-    });
-
-    it('should refuse a key under the short name, which is a top-level ID', async () => {
-      await expect(validate(createUpdate(note('lab::lab.note')))).rejects.toThrow(
-        'Cannot update with key not in signer namespace (key namespace is lab@)'
+    it("should ask Desktop's preview about the update", async () => {
+      const update = createUpdate(note('lab.vrsctest::lab.note'));
+      mockedPreview.mockResolvedValue(
+        {} as Awaited<ReturnType<typeof previewIdentityUpdateRequest>>
       );
-    });
 
-    it('should refuse a key under another identity', async () => {
-      await expect(validate(createUpdate(note('someone.vrsctest::lab.note')))).rejects.toThrow(
-        'Cannot update with key not in signer namespace'
-      );
-    });
-
-    it('should refuse a bare key address it does not know', async () => {
-      const unknownKey = toIAddress('unknown.key', 'VRSCTEST');
-
-      await expect(validate(createUpdate(note(unknownKey)))).rejects.toThrow(
-        `Cannot update with unknown key ${unknownKey}`
-      );
-    });
-
-    it('should let known keys through', async () => {
       await expect(
-        validate(createUpdate(note(IDENTITY_CREDENTIAL.vdxfid)))
+        validateIdentityUpdateDetail(update, createRequest(update), CHAIN_ID)
       ).resolves.toBeUndefined();
+      expect(mockedPreview).toHaveBeenCalledWith(CHAIN_ID, update.data);
     });
 
-    it('should refuse an update for another network', async () => {
-      await expect(validate(createUpdate({}, {systemid: toIAddress('VRSC')}))).rejects.toThrow(
-        'The identity update request is for a different network.'
-      );
-    });
+    it("should pass Desktop's refusal through", async () => {
+      const update = createUpdate(note('someone.vrsctest::lab.note'));
+      mockedPreview.mockRejectedValue(new Error('Cannot update with key not in signer namespace'));
 
-    it('should accept a multisig update when the wallet can sign for the identity', async () => {
       await expect(
-        validate(createUpdate({primaryaddresses: [PRIMARY, SECOND_PRIMARY], minimumsignatures: 2}))
-      ).resolves.toBeUndefined();
+        validateIdentityUpdateDetail(update, createRequest(update), CHAIN_ID)
+      ).rejects.toThrow('Cannot update with key not in signer namespace');
     });
 
-    it('should refuse an identity the wallet cannot sign for', async () => {
-      mockedGetIdentity.mockResolvedValue(currentIdentity({}, false));
+    it('should refuse a detail that is not an identity update', async () => {
+      const update = createUpdate();
+      const other = new AuthenticationRequestOrdinalVDXFObject({
+        data: new AuthenticationRequestDetails({
+          requestID: CompactIAddressObject.fromAddress(SIGNER),
+        }),
+      });
 
-      await expect(validate(createUpdate({primaryaddresses: [SECOND_PRIMARY]}))).rejects.toThrow(
-        'The available wallet keys cannot satisfy'
-      );
-    });
-
-    it('should refuse a signature rule the identity could never meet', async () => {
       await expect(
-        validate(createUpdate({primaryaddresses: [PRIMARY, PRIMARY], minimumsignatures: 1}))
-      ).rejects.toThrow('This update lists the same primary address more than once.');
-      await expect(
-        validate(createUpdate({primaryaddresses: [PRIMARY], minimumsignatures: 2}))
-      ).rejects.toThrow(
-        'This update would need more signatures than the identity has primary addresses.'
-      );
-      await expect(validate(createUpdate({minimumsignatures: 14}))).rejects.toThrow(
-        'Required signatures must be between 1 and 13.'
-      );
+        validateIdentityUpdateDetail(other, createRequest(update), CHAIN_ID)
+      ).rejects.toThrow('The request detail has an unexpected type.');
+      expect(mockedPreview).not.toHaveBeenCalled();
     });
   });
 

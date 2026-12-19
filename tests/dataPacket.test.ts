@@ -15,7 +15,7 @@ import {signDataPacket} from '#/rpc/calls/DataPacket/signDataPacket';
 
 import {generateDataPacketResponse, getSignableObjectBuffer} from '../src/features/DataPacket/dataPacket';
 
-jest.mock('#/rpc/calls/signDataPacket');
+jest.mock('#/rpc/calls/DataPacket/signDataPacket');
 
 const mockedSignDataPacket = jest.mocked(signDataPacket);
 

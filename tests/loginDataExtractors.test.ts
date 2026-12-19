@@ -8,7 +8,7 @@ import {
 
 import {Identity} from '#/types/identity';
 
-import {extractLoginDataV2} from './loginDataExtractors';
+import {extractLoginDataV2} from '../src/features/login/loginDataExtractors';
 
 const SYSTEM = 'iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq';
 const PARENT = 'iNtjYwzzo1NLjdjtn1KrnXnKJoK9cbhYPd';

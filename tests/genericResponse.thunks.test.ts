@@ -16,7 +16,7 @@ import {signGenericResponse} from '#/rpc/calls/GenericResponse/signGenericRespon
 import {finalizeGenericRequest} from '../src/redux/reducers/genericResponse/genericResponse.thunks';
 
 // Factories keep the real daemon calls (and the store they load) out of the test.
-jest.mock('#/rpc/calls/signGenericResponse', () => ({signGenericResponse: jest.fn()}));
+jest.mock('#/rpc/calls/GenericResponse/signGenericResponse', () => ({signGenericResponse: jest.fn()}));
 // Sending the reply closes the window; that part isn't under test.
 jest.mock('#/redux/reducers/rpc/rpcSlice', () => ({completeRequest: jest.fn()}));
 

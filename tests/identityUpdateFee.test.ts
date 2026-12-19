@@ -11,7 +11,7 @@ import {executeIdentityUpdateRequest} from '#/rpc/calls/IdentityUpdate/executeId
 
 import {generateIdentityUpdateResponse} from '../src/features/IdentityUpdate/identityUpdate';
 
-jest.mock('#/rpc/calls/executeIdentityUpdateRequest');
+jest.mock('#/rpc/calls/IdentityUpdate/executeIdentityUpdateRequest');
 
 const mockedExecute = jest.mocked(executeIdentityUpdateRequest);
 
