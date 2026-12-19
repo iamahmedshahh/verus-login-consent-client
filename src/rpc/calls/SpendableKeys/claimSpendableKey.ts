@@ -27,6 +27,7 @@ export const claimSpendableKey = async (
   password: string,
   destinationAddress: string,
   expectedCurrencies: SpendableKeyCurrency[],
+  expectedIdentities: string[],
   networkFee: string,
   privateAddress?: string | null
 ): Promise<SpendableKeyClaimResults> => {
@@ -46,6 +47,7 @@ export const claimSpendableKey = async (
           name,
           amount,
         })),
+        expectedIdentities,
         networkFee,
       },
       POST,

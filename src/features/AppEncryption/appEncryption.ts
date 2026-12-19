@@ -1,5 +1,4 @@
 import {
-  AppEncryptionRequestDetails,
   AppEncryptionRequestOrdinalVDXFObject,
   DataDescriptor,
   DataResponseDetails,
@@ -15,29 +14,8 @@ import {assertHasPrivateAddress} from '#/utils/identity';
 import {detailOfType} from '../details/detailOfType';
 import {DetailPrepFunction, DetailValidator} from '../details/types';
 
-const MAX_ENCRYPTION_INDEX = 2147483647;
-
-const assertEncryptionIndex = (
-  value: AppEncryptionRequestDetails['derivationNumber'],
-  name: string
-): void => {
-  if (value == null || value.isNeg() || value.bitLength() > 31) {
-    throw new Error(`Invalid ${name}: expected a number from 0 to ${MAX_ENCRYPTION_INDEX}.`);
-  }
-};
-
 export const validateAppEncryptionDetail: DetailValidator = ordinal => {
-  const detail = detailOfType(ordinal, AppEncryptionRequestOrdinalVDXFObject).data;
-
-  if (!detail.isValid()) {
-    throw new Error('Invalid app encryption request detail.');
-  }
-
-  assertEncryptionIndex(detail.derivationNumber, 'derivation number');
-
-  if (detail.hasSecondaryDerivationID()) {
-    assertEncryptionIndex(detail.secondaryDerivationNumber, 'secondary derivation number');
-  }
+  detailOfType(ordinal, AppEncryptionRequestOrdinalVDXFObject);
 };
 
 export const prepareAppEncryptionDetail: DetailPrepFunction = async (
@@ -65,11 +43,6 @@ export async function generateAppEncryptionResponse(
     request.details[detailIndex],
     AppEncryptionRequestOrdinalVDXFObject
   ).data;
-
-  // checkGenericRequest refuses these already. Like Verus Mobile, the keys are never sent unencrypted.
-  if (!requestDetail.hasEncryptResponseToAddress()) {
-    throw new Error('App encryption requests must specify encryptResponseToAddress.');
-  }
 
   const state = getState();
   const chainId = state.chainMetadata.chainId;

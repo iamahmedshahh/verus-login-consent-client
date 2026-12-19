@@ -2,16 +2,12 @@ import {
   GenericRequest,
   getDataKey,
   IDENTITY_CREDENTIAL,
-  IDENTITY_FLAG_ACTIVECURRENCY,
-  IDENTITY_FLAG_REVOKED,
-  IDENTITY_FLAG_TOKENIZED_CONTROL,
   IdentityUpdateRequestDetails,
   IdentityUpdateRequestOrdinalVDXFObject,
   IdentityUpdateResponseDetails,
   IdentityUpdateResponseOrdinalVDXFObject,
   NULL_I_ADDR,
 } from 'verus-typescript-primitives';
-import {MIN_IDENTITY_UPDATE_EXPIRY_DELTA} from 'verusid-ts-client';
 
 import {
   DefinedDataKey,
@@ -19,9 +15,8 @@ import {
 } from '#/redux/reducers/genericRequest/definedDataKeysSlice';
 import {setActiveVerusId} from '#/redux/reducers/identity/identity.actions';
 import {AppDispatch, RootState} from '#/redux/store';
-import {getChainInfo} from '#/rpc/calls/chainInfo';
 import {executeIdentityUpdateRequest} from '#/rpc/calls/IdentityUpdate/executeIdentityUpdateRequest';
-import {getIdentity} from '#/rpc/calls/getIdentity';
+import {previewIdentityUpdateRequest} from '#/rpc/calls/IdentityUpdate/previewIdentityUpdateRequest';
 import {Identity} from '#/types/identity';
 import {assertHasPrivateAddress, findIdentityToUpdate} from '#/utils/identity';
 import {capitalizeString} from '#/utils/stringUtils';
@@ -29,41 +24,6 @@ import {getKnownVDXFKeyName} from '#/utils/vdxfTypeLabels';
 
 import {detailOfType} from '../details/detailOfType';
 import {DetailValidator} from '../details/types';
-
-const MAX_PRIMARY_ADDRESSES = 25;
-const MAX_MINIMUM_SIGNATURES = 13;
-
-const assertValidSignatureRule = (identity: {
-  primaryaddresses?: unknown;
-  minimumsignatures?: unknown;
-}): void => {
-  const addresses = identity.primaryaddresses;
-  const minimum = identity.minimumsignatures;
-
-  if (
-    !Array.isArray(addresses) ||
-    addresses.length === 0 ||
-    addresses.length > MAX_PRIMARY_ADDRESSES
-  ) {
-    throw new Error('An identity needs between 1 and 25 primary addresses.');
-  }
-  if (new Set(addresses).size !== addresses.length) {
-    throw new Error('This update lists the same primary address more than once.');
-  }
-  if (
-    typeof minimum !== 'number' ||
-    !Number.isInteger(minimum) ||
-    minimum < 1 ||
-    minimum > MAX_MINIMUM_SIGNATURES
-  ) {
-    throw new Error('Required signatures must be between 1 and 13.');
-  }
-  if (minimum > addresses.length) {
-    throw new Error(
-      'This update would need more signatures than the identity has primary addresses.'
-    );
-  }
-};
 
 const namedKey = (uri: string): {id: string; info: DefinedDataKey} => {
   const separator = uri.indexOf(':');
@@ -90,110 +50,28 @@ const namedKey = (uri: string): {id: string; info: DefinedDataKey} => {
   };
 };
 
-const signerNamespaceKeys = (
-  detail: IdentityUpdateRequestDetails,
-  request: GenericRequest
-): Record<string, DefinedDataKey> => {
-  const signer = request.signature.identityID.toAddress();
+const namedKeyLabels = (detail: IdentityUpdateRequestDetails): Record<string, DefinedDataKey> => {
   const keys: Record<string, DefinedDataKey> = {};
 
   for (const key of Array.from(new Set(detail.getContentMultiMapKeys()))) {
-    if (!key.includes('::')) {
-      if (!getKnownVDXFKeyName(key)) throw new Error(`Cannot update with unknown key ${key}`);
+    if (!key.includes('::')) continue;
+
+    try {
+      const {id, info} = namedKey(key);
+      if (getKnownVDXFKeyName(id) == null) keys[id] = info;
+    } catch {
       continue;
     }
-
-    const {id, info} = namedKey(key);
-    if (getKnownVDXFKeyName(id) != null) continue;
-
-    if (info.nsid !== signer) {
-      throw new Error(
-        `Cannot update with key not in signer namespace (key namespace is ${key.slice(0, key.indexOf(':'))}@)`
-      );
-    }
-
-    keys[id] = info;
   }
 
   return keys;
 };
 
-async function assertIdentityUpdateConditions(
-  detail: IdentityUpdateRequestDetails,
-  request: GenericRequest,
-  chainId: string
-): Promise<void> {
-  const chainInfo = await getChainInfo(chainId);
-
-  if (detail.containsSystem() && detail.systemID.toAddress() !== chainInfo?.chainid) {
-    throw new Error('The identity update request is for a different network.');
-  }
-
-  if (detail.expires()) {
-    const height = chainInfo?.blocks;
-    const expiry = detail.expiryHeight.toNumber();
-
-    if (!Number.isSafeInteger(height) || height < 0) {
-      throw new Error('Unable to verify the current network height.');
-    }
-    if (!Number.isSafeInteger(expiry) || expiry < height + MIN_IDENTITY_UPDATE_EXPIRY_DELTA) {
-      throw new Error(
-        'This identity update request has expired or leaves fewer than four blocks for inclusion. Request a new update.'
-      );
-    }
-  }
-
-  const current = await getIdentity(chainId, detail.getIdentityAddress(request.isTestnet()));
-
-  if (detail.containsTxid() && detail.getTxidString() !== current.txid) {
-    throw new Error(
-      'The identity changed after this update request was made. Request a new update.'
-    );
-  }
-
-  const currentFlags = Number(current.identity.flags ?? 0);
-  const requestedFlags = detail.identity.containsFlags()
-    ? detail.identity.flags.toNumber()
-    : currentFlags;
-  const currencyOrControlBits =
-    IDENTITY_FLAG_ACTIVECURRENCY.toNumber() | IDENTITY_FLAG_TOKENIZED_CONTROL.toNumber();
-  const revokedUnderControlToken =
-    (currentFlags & IDENTITY_FLAG_REVOKED.toNumber()) !== 0 &&
-    (currentFlags & IDENTITY_FLAG_TOKENIZED_CONTROL.toNumber()) !== 0;
-
-  if (revokedUnderControlToken || ((currentFlags ^ requestedFlags) & currencyOrControlBits) !== 0) {
-    throw new Error(
-      'This identity operation requires currency or control-token authorization that this wallet cannot complete.'
-    );
-  }
-
-  if (detail.containsSignData() && detail.signDataMap?.hasAddress(IDENTITY_CREDENTIAL.vdxfid)) {
-    throw new Error('Encrypted credentials in signDataMap are not supported.');
-  }
-
-  signerNamespaceKeys(detail, request);
-
-  if (current.canspendfor !== true) {
-    throw new Error(
-      'The available wallet keys cannot satisfy this identity’s required signatures. Use a wallet with all required signing keys.'
-    );
-  }
-
-  const requestedChanges = Object.fromEntries(
-    Object.entries(detail.toCLIJson()).filter(([, value]) => value !== undefined)
+export const validateIdentityUpdateDetail: DetailValidator = async (ordinal, _request, chainId) => {
+  await previewIdentityUpdateRequest(
+    chainId,
+    detailOfType(ordinal, IdentityUpdateRequestOrdinalVDXFObject).data
   );
-
-  assertValidSignatureRule({...current.identity, ...requestedChanges});
-}
-
-export const validateIdentityUpdateDetail: DetailValidator = async (ordinal, request, chainId) => {
-  const detail = detailOfType(ordinal, IdentityUpdateRequestOrdinalVDXFObject).data;
-
-  if (!detail.identity) {
-    throw new Error('Invalid identity update detail: missing identity.');
-  }
-
-  await assertIdentityUpdateConditions(detail, request, chainId);
 };
 
 export async function prepareIdentityUpdateDetail(
@@ -248,13 +126,7 @@ function validateAndAddCmmKeys(
   getState: () => RootState
 ) {
   const state = getState();
-  const request = state.deeplink.data;
-
-  if (!(request instanceof GenericRequest)) {
-    return;
-  }
-
-  const keys = signerNamespaceKeys(detail, request);
+  const keys = namedKeyLabels(detail);
 
   if (Object.keys(keys).length > 0) {
     dispatch(setDefinedDataKeys({...(state.genericRequest.definedDataKeys.keys ?? {}), ...keys}));

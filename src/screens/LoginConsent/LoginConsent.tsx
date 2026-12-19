@@ -47,8 +47,6 @@ import {
   EXTERNAL_ACTION,
   EXTERNAL_CHAIN_START,
   LOGIN_CONSENT_SIG_TIME_DIFF_THRESHOLD,
-  VRSC_SYSTEM_ID,
-  VRSCTEST_SYSTEM_ID,
 } from '#/utils/constants';
 import {capitalizeString} from '#/utils/stringUtils';
 
@@ -117,13 +115,9 @@ export class LoginConsent extends React.Component<LoginConsentProps, LoginConsen
       return;
     }
 
-    // The GenericRequest doesn't support a system ID to allow chains other than VRSC or VRSCTEST,
-    // so use the flag to determine the chain.
-    let systemId: string;
-    if (request instanceof GenericRequest) {
-      systemId = request.isTestnet() ? VRSCTEST_SYSTEM_ID : VRSC_SYSTEM_ID;
-    } else {
-      systemId = request.system_id;
+    const systemId = store.getState().deeplink.requestSystemId;
+    if (systemId == null) {
+      throw new Error('Verus Desktop did not say which chain this request is for.');
     }
 
     const currencyInfo = await getCurrency(mainChain, systemId);
@@ -259,7 +253,7 @@ export class LoginConsent extends React.Component<LoginConsentProps, LoginConsen
 
         const signingId = req.signature.identityID.toIAddress();
         const signatureString = req.signature.signatureAsVch.toString('base64');
-        const systemId = req.isTestnet() ? VRSCTEST_SYSTEM_ID : VRSC_SYSTEM_ID;
+        const systemId = store.getState().deeplink.requestSystemId as string;
 
         const signingIdentity = await getIdentityContent(chainId, signingId);
 

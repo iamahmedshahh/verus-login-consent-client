@@ -14,6 +14,7 @@ export const previewSpendableKeyClaim = async (
   password: string,
   destinationAddress: string,
   expectedCurrencies: SpendableKeyCurrency[],
+  expectedIdentities: string[],
   privateAddress?: string | null
 ): Promise<NetworkFeeSummary> => {
   try {
@@ -32,6 +33,7 @@ export const previewSpendableKeyClaim = async (
           name,
           amount,
         })),
+        expectedIdentities,
       },
       POST,
       true

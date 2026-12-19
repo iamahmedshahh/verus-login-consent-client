@@ -5,17 +5,14 @@ import {
   AppAuthorizationResponseOrdinalVDXFObject,
   GenericRequest,
 } from 'verus-typescript-primitives';
-import {validateAppAuthorizationRequest} from 'verusid-ts-client';
 
 import {RootState} from '#/redux/store';
 
 import {detailOfType} from '../details/detailOfType';
 import {DetailValidator} from '../details/types';
 
-export const validateAppAuthorizationDetail: DetailValidator = (ordinal, request) => {
+export const validateAppAuthorizationDetail: DetailValidator = ordinal => {
   detailOfType(ordinal, AppAuthorizationRequestOrdinalVDXFObject);
-
-  validateAppAuthorizationRequest(request);
 };
 
 export async function generateAppAuthorizationResponse(

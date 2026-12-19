@@ -1,4 +1,3 @@
-import BN from 'bn.js';
 import {
   AppAuthorizationRequestOrdinalVDXFObject,
   AppEncryptionRequestOrdinalVDXFObject,
@@ -23,26 +22,8 @@ function getExpiryLabel(authRequestDetail: AuthenticationRequestDetails): string
   return unixToDate(authRequestDetail.expiryTime.toNumber());
 }
 
-// Same rule and wording as Verus Mobile (authenticationRequestValidator.js).
-export function assertAuthenticationRequestNotExpired(
-  authRequestDetail: AuthenticationRequestDetails,
-  nowSeconds: number = Math.floor(Date.now() / 1000)
-): void {
-  if (!authRequestDetail.hasExpiryTime()) return;
-
-  if (authRequestDetail.expiryTime.lte(new BN(nowSeconds))) {
-    throw new Error('Authentication request has expired.');
-  }
-}
-
 export const validateAuthenticationDetail: DetailValidator = ordinal => {
-  const detail = detailOfType(ordinal, AuthenticationRequestOrdinalVDXFObject).data;
-
-  if (!detail.isValid()) {
-    throw new Error('AuthenticationRequestDetails is not valid.');
-  }
-
-  assertAuthenticationRequestNotExpired(detail);
+  detailOfType(ordinal, AuthenticationRequestOrdinalVDXFObject);
 };
 
 export async function prepareAuthenticationDetail(
@@ -101,9 +82,6 @@ export async function generateAuthenticationResponse(
     request.details[detailIndex],
     AuthenticationRequestOrdinalVDXFObject
   ).data;
-
-  // Checked again here: the user may have left the window open past the expiry.
-  assertAuthenticationRequestNotExpired(authRequestDetail);
 
   if (
     request.details.some(

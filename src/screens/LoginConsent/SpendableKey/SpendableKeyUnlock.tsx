@@ -99,6 +99,7 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
       password,
       destinationAddress,
       claims.currencies,
+      claims.identities.map(identity => identity.identityAddress),
       getClaimPrivateAddress()
     )
       .then(summary => {
@@ -176,6 +177,7 @@ const SpendableKeyUnlock: React.FC<SpendableKeyUnlockProps> = props => {
           password,
           destinationAddress,
           claims.currencies,
+          claims.identities.map(identity => identity.identityAddress),
           networkFee.label,
           getClaimPrivateAddress()
         )

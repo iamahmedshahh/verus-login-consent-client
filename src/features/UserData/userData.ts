@@ -24,32 +24,7 @@ const getRequestedSigner = (detail: UserDataRequestDetails): string | null =>
   detail.hasSigner() ? (detail.signer?.toIAddress() ?? null) : null;
 
 export const validateUserDataDetail: DetailValidator = ordinal => {
-  const detail = detailOfType(ordinal, UserDataRequestOrdinalVDXFObject).data;
-
-  if (!detail.isValid()) {
-    throw new Error('Invalid user data detail.');
-  }
-
-  if (!detail.requestType.eq(UserDataRequestDetails.CREDENTIAL)) {
-    throw new Error('Only credential user data requests are supported.');
-  }
-  if (!detail.dataType.eq(UserDataRequestDetails.FULL_DATA)) {
-    throw new Error('Only full credential data requests are supported.');
-  }
-  if (!Array.isArray(detail.searchDataKey) || detail.searchDataKey.length === 0) {
-    throw new Error('User data request must specify at least one credential key.');
-  }
-  for (const item of detail.searchDataKey) {
-    const keys = item == null || typeof item !== 'object' ? [] : Object.keys(item);
-
-    if (keys.length !== 1 || !Buffer.isBuffer(item[keys[0]])) {
-      throw new Error('User data request credential search values must be binary hashes.');
-    }
-  }
-
-  if (detail.hasSigner() && !getRequestedSigner(detail)) {
-    throw new Error('User data request contains an invalid requested signer.');
-  }
+  detailOfType(ordinal, UserDataRequestOrdinalVDXFObject);
 };
 
 export async function prepareUserDataDetail(

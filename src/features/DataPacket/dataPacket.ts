@@ -1,6 +1,5 @@
 import {
   DataDescriptor,
-  DataPacketRequestDetails,
   DataPacketRequestOrdinalVDXFObject,
   DataResponseDetails,
   DataResponseOrdinalVDXFObject,
@@ -23,28 +22,8 @@ export const getSignableObjectBuffer = (signableObject: DataDescriptor | string)
     ? Buffer.from(signableObject, 'utf8')
     : signableObject.toBuffer();
 
-export const assertDataPacketIsForSigning = (details: DataPacketRequestDetails): void => {
-  const hasFlag = (flag: typeof details.flags) => details.flags.and(flag).eq(flag);
-
-  if (hasFlag(DataPacketRequestDetails.FLAG_FOR_TRANSMITTAL_TO_USER)) {
-    throw new Error('Data packet transmittal to the user is not supported.');
-  }
-  if (!hasFlag(DataPacketRequestDetails.FLAG_FOR_USERS_SIGNATURE)) {
-    throw new Error("Only data packet requests for the user's signature are supported.");
-  }
-  if (!Array.isArray(details.signableObjects) || details.signableObjects.length === 0) {
-    throw new Error('Data packet request must contain at least one signable object.');
-  }
-};
-
 export const validateDataPacketDetail: DetailValidator = ordinal => {
-  const dataPacketDetail = detailOfType(ordinal, DataPacketRequestOrdinalVDXFObject).data;
-
-  if (!dataPacketDetail.isValid()) {
-    throw new Error('DataPacketRequestDetails is not valid.');
-  }
-
-  assertDataPacketIsForSigning(dataPacketDetail);
+  detailOfType(ordinal, DataPacketRequestOrdinalVDXFObject);
 };
 
 export async function generateDataPacketResponse(

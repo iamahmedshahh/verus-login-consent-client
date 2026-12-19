@@ -34,6 +34,7 @@ export interface IpcPushData {
   // Verus Desktop's one-time ticket, only for a request that asks to provision an identity.
   provisioning_capability?: string | null;
   provisioning_error?: string | null;
+  request_system_id?: string | null;
 }
 
 export interface IpcInitMessage {
