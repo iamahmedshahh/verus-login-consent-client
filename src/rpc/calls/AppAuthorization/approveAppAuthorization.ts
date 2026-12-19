@@ -2,24 +2,28 @@ import {GenericRequest} from 'verus-typescript-primitives';
 
 import {requestHashOf} from '#/features/genericRequest/requestHash';
 import {getApiData} from '#/rpc/callCreator';
-import {API_APPROVE_APP_AUTHORIZATION, NATIVE, POST} from '#/utils/constants';
+import {
+  API_APPROVE_APP_AUTHORIZATION,
+  API_USE_APP_AUTHORIZATION,
+  NATIVE,
+  POST,
+} from '#/utils/constants';
 
 export const approveAppAuthorization = async (
   chainId: string,
   request: GenericRequest,
   identity: string,
-  networkFee: string | null
+  networkFee: string | null,
+  alreadyApproved = false
 ): Promise<{grantID: string; txid: string | null}> => {
   try {
+    const requestHash = requestHashOf(request).toString('hex');
     const res = await getApiData(
       NATIVE,
-      API_APPROVE_APP_AUTHORIZATION,
-      {
-        chainTicker: chainId,
-        requestHash: requestHashOf(request).toString('hex'),
-        identity,
-        networkFee,
-      },
+      alreadyApproved ? API_USE_APP_AUTHORIZATION : API_APPROVE_APP_AUTHORIZATION,
+      alreadyApproved
+        ? {chainTicker: chainId, requestHash, identity}
+        : {chainTicker: chainId, requestHash, identity, networkFee},
       POST,
       true
     );

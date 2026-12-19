@@ -131,9 +131,15 @@ const AppAuthorization: React.FC = () => {
         chainId,
         deeplinkData,
         activeIdentity.identity.identityaddress,
-        networkFee
+        networkFee,
+        preview.approved
       );
-      setSubmitted(true);
+      if (preview.approved) {
+        dispatch(setAppAuthorizationConfirmed(currentDetailIndex));
+        dispatch(navigateGenericRequest());
+      } else {
+        setSubmitted(true);
+      }
     } catch (error) {
       dispatch(setError(error));
     } finally {
@@ -184,12 +190,12 @@ const AppAuthorization: React.FC = () => {
           >
             {'Back'}
           </Button>
-          {confirmed ? (
+          {confirmed || preview?.approved === true ? (
             <Button
               variant="contained"
               disabled={loading}
               color={continueButtonColor}
-              onClick={() => handleNext()}
+              onClick={() => (confirmed ? handleNext() : approve())}
               style={{
                 width: 120,
                 padding: 8,
